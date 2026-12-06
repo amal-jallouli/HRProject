@@ -56,9 +56,17 @@ class Settings(BaseSettings):
     VISITOR_MEMORY_MAX_MESSAGES: int = 20
     # Longueur maximale d'un message enregistré, en caractères
     VISITOR_MESSAGE_MAX_LENGTH: int = 2000
+    
+    # --- Authentification JWT (SA-28) ---
+    # Clé de signature des jetons : À REMPLACER par une vraie clé secrète en production
+    JWT_SECRET_KEY: str = "dev-only-smartcampus-change-me-in-production-2026"
+    # Algorithme de signature
+    JWT_ALGORITHM: str = "HS256"
+    # Durée de validité d'un jeton de connexion, en minutes
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
 
     # --- LLM (SA-36) ---
-    # Modèle retenu à l'issue du benchmark SA-33, servi en local par Ollama.
+    # Modèle retenu à l'issue du benchmark SA-33, servi en local p    VISITOR_MESSAGE_MAX_LENGTH: int = 2000    VISITOR_MESSAGE_MAX_LENGTH: int = 2000ar Ollama.
     LLM_BASE_URL: str = "http://localhost:11434"
     LLM_MODEL: str = "gemma4:e2b-it-qat"
     LLM_TEMPERATURE: float = 0.2
