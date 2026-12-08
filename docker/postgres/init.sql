@@ -1,18 +1,13 @@
 -- ============================================================
 -- SmartCampus AI - Initialisation PostgreSQL
 -- Exécuté automatiquement au premier démarrage du conteneur `db`
--- (volume vide uniquement), en tant que superutilisateur.
 -- ============================================================
 
--- 1. Extensions (nécessitent les droits superutilisateur)
--- pgvector : recherche de similarité vectorielle (RAG IIT/ISB)
-CREATE EXTENSION IF NOT EXISTS vector;
--- pgcrypto : fonctions cryptographiques
+-- 1. Extensions
+CREATE EXTENSION IF NOT EXISTS vector; 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
 -- 2. Utilisateur applicatif à droits limités
---    Le nom et le mot de passe viennent des variables d'environnement
---    APP_DB_USER / APP_DB_PASSWORD (\getenv, psql 15+).
 \getenv app_user APP_DB_USER
 \getenv app_password APP_DB_PASSWORD
 SELECT current_database() AS dbname \gset
