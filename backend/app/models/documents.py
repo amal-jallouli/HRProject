@@ -5,12 +5,30 @@ from datetime import datetime
 from typing import Any
 
 from pgvector.sqlalchemy import Vector
-from sqlalchemy import DateTime, ForeignKey, Index, Integer, String, Text, func, text
+from sqlalchemy import (
+    BigInteger,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+    func,
+    text,
+)
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
-from app.models.enums import DocumentStatus, DocumentType, JobStatus, pg_enum
+from app.models.enums import (
+    DocumentStatus,
+    DocumentType,
+    JobStatus,
+    PublicationStatus,
+    pg_enum,
+)
 
 _UUID_PK = {"primary_key": True, "server_default": text("gen_random_uuid()")}
 _NOW = text("now()")
@@ -20,8 +38,21 @@ EMBEDDING_DIM = 1024
 
 class Document(Base):
     __tablename__ = "documents"
+    __table_args__ = (
+        UniqueConstraint("family_id", "version"),
+        CheckConstraint("version >= 1", name="version_minimum"),
+        CheckConstraint("size_bytes IS NULL OR size_bytes >= 0", name="size_bytes_non_negative"),
+        Index(
+            "uq_documents_one_published_per_family",
+            "family_id",
+            unique=True,
+            postgresql_where=text("publication_status = 'published'"),
+        ),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), **_UUID_PK)
+    family_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), index=True)
+    version: Mapped[int] = mapped_column(Integer, server_default=text("1"))
     institution_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("institutions.id", ondelete="RESTRICT"), index=True
     )
@@ -32,11 +63,27 @@ class Document(Base):
     title: Mapped[str] = mapped_column(String(255))
     doc_type: Mapped[DocumentType] = mapped_column(pg_enum(DocumentType, "document_type"))
     source_url: Mapped[str | None] = mapped_column(String(500))
-    checksum: Mapped[str | None] = mapped_column(String(64))  # détecte les modifications
+    # Empreinte SHA-256 hexadécimale du fichier stocké, pour détecter les modifications.
+    checksum: Mapped[str | None] = mapped_column(String(64))
     status: Mapped[DocumentStatus] = mapped_column(
         pg_enum(DocumentStatus, "document_status"),
         server_default=DocumentStatus.draft.value,
     )
+    publication_status: Mapped[PublicationStatus] = mapped_column(
+        pg_enum(PublicationStatus, "publication_status"),
+        server_default=PublicationStatus.draft.value,
+        index=True,
+    )
+    published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    storage_key: Mapped[str | None] = mapped_column(String(500), unique=True)
+    original_filename: Mapped[str | None] = mapped_column(String(255))
+    content_type: Mapped[str | None] = mapped_column(String(100))
+    size_bytes: Mapped[int | None] = mapped_column(BigInteger)
+    change_note: Mapped[str | None] = mapped_column(Text)
+    created_by: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL")
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=_NOW)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=_NOW, onupdate=func.now()
     )
