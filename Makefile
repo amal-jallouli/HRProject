@@ -23,7 +23,7 @@ endif
         backend-install backend-run backend-test backend-lint backend-format \
         frontend-install frontend-dev frontend-build frontend-lint \
         db-shell redis-cli lint \
-				db-upgrade db-downgrade db-revision db-seed
+				db-upgrade db-downgrade db-revision db-seed db-seed-docs
 
 help: ## Affiche cette aide
 	@grep -hE '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) \
@@ -103,6 +103,9 @@ db-revision: ## Génère une migration : make db-revision m="message"
 
 db-seed: ## Insère les données de démonstration (idempotent)
 	$(PY) -m app.db.seed
+
+db-seed-docs: ## Insère les documents de démonstration (idempotent)
+	$(PY) -m app.db.seed_documents
 
 ## --- Utilitaires ---------------------------------------------------
 

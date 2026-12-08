@@ -90,6 +90,17 @@ smartcampus-ai/
 | `make lint` | Lint backend (ruff) + frontend (eslint) |
 | `make clean` | Supprime les artefacts de build et volumes Docker |
 
+## Documents de démonstration
+
+Après les migrations, chargez les données puis les documents : `make db-upgrade`, `make db-seed`,
+`make db-seed-docs`. Les fichiers sont écrits sous `STORAGE_DIR` (par défaut
+`backend/storage/`), un répertoire ignoré par Git. En déploiement conteneurisé, ce répertoire doit
+être monté comme volume persistant.
+
+Un document possède des versions : une version passe de `draft` à `published`, puis peut être
+`archived`; une seule version publiée est autorisée par famille. Les téléversements acceptent
+uniquement des PDF et respectent `DOCUMENT_MAX_SIZE_MB`.
+
 ## Backlog
 
 | ID | Titre | Statut |
