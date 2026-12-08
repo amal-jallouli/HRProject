@@ -19,9 +19,10 @@ from sqlalchemy import (
     text,
 )
 from sqlalchemy.dialects.postgresql import JSONB, UUID
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
+from app.models.catalogue import Institution
 from app.models.enums import (
     DocumentStatus,
     DocumentType,
@@ -87,6 +88,8 @@ class Document(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=_NOW, onupdate=func.now()
     )
+
+    institution: Mapped[Institution] = relationship(lazy="joined")
 
 
 class DocumentChunk(Base):

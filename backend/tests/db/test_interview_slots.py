@@ -3,8 +3,6 @@
 from datetime import UTC, datetime, timedelta
 
 import pytest
-from sqlalchemy.exc import IntegrityError
-
 from app.models import (
     Appointment,
     Candidate,
@@ -13,6 +11,7 @@ from app.models import (
     User,
 )
 from app.models.enums import AppointmentStatus, UserRole
+from sqlalchemy.exc import IntegrityError
 
 START = datetime(2026, 12, 1, 9, 0, tzinfo=UTC)
 
