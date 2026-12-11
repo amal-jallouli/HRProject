@@ -65,6 +65,26 @@ def _result(sections, pages, warnings):
     )
 
 
+def _body_size(lines: list[dict]) -> float:
+    """Taille du corps de texte : médiane pondérée des lignes de paragraphe.
+
+    On écarte les lignes de tableau, les marges (en-têtes, pieds de page) et les lignes courtes :
+    ces éléments sont souvent en petits caractères et fausseraient la taille du corps, ce qui
+    ferait passer du texte normal pour des titres.
+    """
+
+    def in_margin(line: dict) -> bool:
+        return line["y0"] <= line["page_height"] * 0.05 or line["y1"] >= line["page_height"] * 0.93
+
+    candidates = [
+        line
+        for line in lines
+        if not line.get("row") and len(line["text"]) >= 40 and not in_margin(line)
+    ]
+    chosen = candidates or lines
+    return _weighted_median([(line["size"], max(len(line["text"]), 1)) for line in chosen])
+
+
 def _weighted_median(sizes: list[tuple[float, int]]) -> float:
     ordered = sorted(sizes)
     midpoint = sum(weight for _, weight in ordered) / 2
@@ -76,40 +96,72 @@ def _weighted_median(sizes: list[tuple[float, int]]) -> float:
     return 0
 
 
+def _merge_rows(lines: list[dict]) -> list[dict]:
+    """Réunit en une ligne « a | b | c » les cellules courtes situées à la même hauteur."""
+    result: list[dict] = []
+    index = 0
+    while index < len(lines):
+        group = [lines[index]]
+        probe = index + 1
+        while (
+            probe < len(lines)
+            and lines[probe]["page"] == group[0]["page"]
+            and abs(lines[probe]["y0"] - group[0]["y0"]) < 2
+        ):
+            group.append(lines[probe])
+            probe += 1
+        short = all(len(line["text"]) < 80 for line in group)
+        if len(group) > 1 and short:
+            ordered = sorted(group, key=lambda line: line["x0"])
+            joined = " | ".join(line["text"] for line in ordered)
+            result.append({**ordered[0], "text": joined, "row": True})
+        else:
+            result.extend(group)
+        index = probe
+    return result
+
+
 def _pdf_lines(document):
-    lines, sizes = [], []
+    lines = []
     for page_number, page in enumerate(document, 1):
         page_height = page.rect.height
-        for block in page.get_text("dict")["blocks"]:
-            for line in block.get("lines", []):
-                spans = line.get("spans", [])
-                text = _normalise("".join(span["text"] for span in spans))
-                if not text:
-                    continue
-                weight = max(len(text), 1)
-                size = sum(span["size"] * len(span["text"]) for span in spans) / weight
-                bold = any("bold" in span.get("font", "").lower() for span in spans)
-                sizes.append((size, weight))
-                lines.append(
-                    {
-                        "text": text,
-                        "size": size,
-                        "bold": bold,
-                        "page": page_number,
-                        "y0": line["bbox"][1],
-                        "y1": line["bbox"][3],
-                        "height": max(line["bbox"][3] - line["bbox"][1], 1),
-                        "page_height": page_height,
-                        "edge": line["bbox"][1] < page_height * 0.15
-                        or line["bbox"][3] > page_height * 0.85,
-                    }
-                )
-    return lines, _weighted_median(sizes)
+        # Ordre de lecture : de haut en bas, puis de gauche à droite (les blocs PyMuPDF
+        # suivent l'ordre de création du PDF, pas la lecture).
+        raw_lines = [
+            line for block in page.get_text("dict")["blocks"] for line in block.get("lines", [])
+        ]
+        raw_lines.sort(key=lambda line: (round(line["bbox"][1]), line["bbox"][0]))
+        for line in raw_lines:
+            spans = line.get("spans", [])
+            text = _normalise("".join(span["text"] for span in spans))
+            if not text:
+                continue
+            weight = max(len(text), 1)
+            size = sum(span["size"] * len(span["text"]) for span in spans) / weight
+            bold = any("bold" in span.get("font", "").lower() for span in spans)
+            lines.append(
+                {
+                    "text": text,
+                    "size": size,
+                    "bold": bold,
+                    "page": page_number,
+                    "x0": line["bbox"][0],
+                    "y0": line["bbox"][1],
+                    "y1": line["bbox"][3],
+                    "height": max(line["bbox"][3] - line["bbox"][1], 1),
+                    "page_height": page_height,
+                    "edge": line["bbox"][1] < page_height * 0.15
+                    or line["bbox"][3] > page_height * 0.85,
+                }
+            )
+    lines = _merge_rows(lines)
+    return lines, _body_size(lines)
 
 
 def _pdf_sections(lines, body_size: float) -> list[ExtractedSection]:
     sizes = sorted(
-        {round(line["size"], 1) for line in lines if _is_heading(line, body_size)}, reverse=True
+        {round(line["size"], 1) for line in lines if _is_heading(line, body_size)},
+        reverse=True,
     )
 
     def level(line) -> int:
@@ -163,7 +215,7 @@ def _pdf_sections(lines, body_size: float) -> list[ExtractedSection]:
             start = line["page"]
         end = line["page"]
         text = line["text"]
-        is_bullet = bool(re.match(r"(?:[-•]|\d+[.)])\s+", text))
+        is_bullet = bool(re.match(r"(?:[-•]|\d+[.)])\s+", text)) or " | " in text
         gap = (
             previous
             and line["page"] == previous["page"]
@@ -201,7 +253,11 @@ def _pdf(content: bytes) -> ExtractionResult:
         document = fitz.open(stream=content, filetype="pdf")
         if document.page_count > 500:
             return ExtractionResult(
-                ExtractionStatus.unreadable, [], document.page_count, 0, ["Document trop long."]
+                ExtractionStatus.unreadable,
+                [],
+                document.page_count,
+                0,
+                ["Document trop long."],
             )
         lines, body_size = _pdf_lines(document)
         page_text = dict.fromkeys(range(1, document.page_count + 1), 0)
@@ -246,6 +302,16 @@ def _pdf(content: bytes) -> ExtractionResult:
         )
 
 
+def _unique_cells(row):
+    """Cellules d'une ligne sans doublon (une cellule fusionnée apparaît plusieurs fois)."""
+    seen, cells = set(), []
+    for cell in row.cells:
+        if id(cell._tc) not in seen:
+            seen.add(id(cell._tc))
+            cells.append(cell)
+    return cells
+
+
 def _docx(content: bytes) -> ExtractionResult:
     try:
         with zipfile.ZipFile(BytesIO(content)) as archive:
@@ -253,28 +319,43 @@ def _docx(content: bytes) -> ExtractionResult:
             if "word/document.xml" not in names:
                 raise ValueError
         from docx import Document
+        from docx.table import Table
+        from docx.text.paragraph import Paragraph
 
         document = Document(BytesIO(content))
         sections, heading, level, body = [], None, 0, []
-        for paragraph in document.paragraphs:
+
+        def close() -> None:
+            if heading is not None or body:
+                sections.append(ExtractedSection(heading, level, "\n\n".join(body), None, None))
+
+        # Parcours dans l'ordre du document : paragraphes ET tableaux, à leur place.
+        for element in document.element.body.iterchildren():
+            if element.tag.endswith("}tbl"):
+                table = Table(element, document)
+                body.extend(
+                    " | ".join(_normalise(cell.text) for cell in _unique_cells(row))
+                    for row in table.rows
+                )
+                continue
+            if not element.tag.endswith("}p"):
+                continue
+            paragraph = Paragraph(element, document)
             text = _normalise(paragraph.text)
             if not text:
                 continue
-            style = paragraph.style.name
+            style = paragraph.style.name if paragraph.style is not None else ""
             match = re.match(r"Heading (\d+)", style)
-            is_title = style == "Title"
-            if is_title or match:
-                if body:
-                    sections.append(ExtractedSection(heading, level, "\n\n".join(body), None, None))
-                heading, level, body = text, min(int(match.group(1)) if match else 1, 3), []
+            if style == "Title" or match:
+                close()
+                heading, level, body = (
+                    text,
+                    min(int(match.group(1)) if match else 1, 3),
+                    [],
+                )
             else:
                 body.append(f"- {text}" if style in {"List Bullet", "List Number"} else text)
-        for table in document.tables:
-            body.extend(
-                " | ".join(_normalise(cell.text) for cell in row.cells) for row in table.rows
-            )
-        if body:
-            sections.append(ExtractedSection(heading, level, "\n\n".join(body), None, None))
+        close()
         return _result(sections, None, [])
     except Exception:
         return ExtractionResult(
@@ -288,7 +369,11 @@ def extract_document(content: bytes, content_type: str) -> ExtractionResult:
     if content_type == "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
         return _docx(content)
     return ExtractionResult(
-        ExtractionStatus.unreadable, [], None, 0, ["Type de document non pris en charge."]
+        ExtractionStatus.unreadable,
+        [],
+        None,
+        0,
+        ["Type de document non pris en charge."],
     )
 
 

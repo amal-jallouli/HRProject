@@ -43,6 +43,18 @@ class Settings(BaseSettings):
     STORAGE_DIR: str = "storage"
     DOCUMENT_MAX_SIZE_MB: int = 10
 
+    # --- Indexation RAG (SA-45) ---
+    EMBEDDING_PROVIDER: str = "sentence-transformers"
+    EMBEDDING_MODEL: str = "BAAI/bge-m3"
+    EMBEDDING_DIM: int = 1024
+    EMBEDDING_MAX_TOKENS: int = 512
+    EMBEDDING_BATCH_SIZE: int = 16
+    EMBEDDING_DEVICE: str = "cpu"
+    CHUNK_TARGET_CHARS: int = 1000
+    CHUNK_MAX_CHARS: int = 1500
+    CHUNK_OVERLAP_CHARS: int = 150
+    CHUNK_MIN_CHARS: int = 200
+
     # --- Redis ---
     REDIS_URL: str = "redis://localhost:6379/0"
 
