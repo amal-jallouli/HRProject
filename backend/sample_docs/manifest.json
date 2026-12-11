@@ -1,0 +1,119 @@
+[
+  {
+    "file": "iit_brochure_formations_2026-2027.pdf",
+    "title": "Brochure des formations 2026-2027 - IIT",
+    "institution": "IIT",
+    "doc_type": "brochure",
+    "program": null,
+    "family": "iit_brochure_formations_2026-2027.pdf",
+    "version": 1
+  },
+  {
+    "file": "iit_frais_et_paiement_2026-2027.pdf",
+    "title": "Frais de scolarité et modalités de paiement 2026-2027 - IIT",
+    "institution": "IIT",
+    "doc_type": "conditions",
+    "program": null,
+    "family": "iit_frais_et_paiement_2026-2027.pdf",
+    "version": 1
+  },
+  {
+    "file": "iit_faq_candidats.pdf",
+    "title": "FAQ des candidats - IIT",
+    "institution": "IIT",
+    "doc_type": "faq",
+    "program": null,
+    "family": "iit_faq_candidats.pdf",
+    "version": 1
+  },
+  {
+    "file": "iit_procedure_preinscription.pdf",
+    "title": "Procédure de préinscription - IIT",
+    "institution": "IIT",
+    "doc_type": "procedure",
+    "program": null,
+    "family": "iit_procedure_preinscription.pdf",
+    "version": 1
+  },
+  {
+    "file": "isb_brochure_formations_2026-2027.pdf",
+    "title": "Brochure des formations 2026-2027 - ISB",
+    "institution": "ISB",
+    "doc_type": "brochure",
+    "program": null,
+    "family": "isb_brochure_formations_2026-2027.pdf",
+    "version": 1
+  },
+  {
+    "file": "isb_frais_et_paiement_2026-2027.pdf",
+    "title": "Frais de scolarité et modalités de paiement 2026-2027 - ISB",
+    "institution": "ISB",
+    "doc_type": "conditions",
+    "program": null,
+    "family": "isb_frais_et_paiement_2026-2027.pdf",
+    "version": 1
+  },
+  {
+    "file": "isb_faq_candidats.pdf",
+    "title": "FAQ des candidats - ISB",
+    "institution": "ISB",
+    "doc_type": "faq",
+    "program": null,
+    "family": "isb_faq_candidats.pdf",
+    "version": 1
+  },
+  {
+    "file": "isb_procedure_preinscription.pdf",
+    "title": "Procédure de préinscription - ISB",
+    "institution": "ISB",
+    "doc_type": "procedure",
+    "program": null,
+    "family": "isb_procedure_preinscription.pdf",
+    "version": 1
+  },
+  {
+    "file": "iit_conditions_admission_2026-2027_v1.pdf",
+    "title": "Conditions d'admission 2026-2027 - IIT",
+    "institution": "IIT",
+    "doc_type": "conditions",
+    "program": null,
+    "family": "iit-conditions-admission",
+    "version": 1
+  },
+  {
+    "file": "iit_conditions_admission_2026-2027_v2.pdf",
+    "title": "Conditions d'admission 2026-2027 - IIT",
+    "institution": "IIT",
+    "doc_type": "conditions",
+    "program": null,
+    "family": "iit-conditions-admission",
+    "version": 2
+  },
+  {
+    "file": "isb_conditions_admission_2026-2027.pdf",
+    "title": "Conditions d'admission 2026-2027 - ISB",
+    "institution": "ISB",
+    "doc_type": "conditions",
+    "program": null,
+    "family": "isb-conditions-admission",
+    "version": 1
+  },
+  {
+    "file": "iit_fiche_genie_logiciel.pdf",
+    "title": "Fiche formation - Génie Logiciel et Systèmes Intelligents",
+    "institution": "IIT",
+    "doc_type": "brochure",
+    "program": "Licence en Informatique - Génie Logiciel et Systèmes Intelligents",
+    "family": "iit_fiche_genie_logiciel.pdf",
+    "version": 1
+  },
+  {
+    "file": "isb_fiche_mba.pdf",
+    "title": "Fiche formation - MBA",
+    "institution": "ISB",
+    "doc_type": "brochure",
+    "program": "Master of Business Administration (MBA)",
+    "family": "isb_fiche_mba.pdf",
+    "version": 1
+  }
+]

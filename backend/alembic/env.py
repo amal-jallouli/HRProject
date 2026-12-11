@@ -2,12 +2,11 @@
 
 from logging.config import fileConfig
 
-from sqlalchemy import engine_from_config, pool
-
 from alembic import context
 from app import models  # noqa: F401  (importe tous les modèles pour la détection)
 from app.core.config import settings
 from app.db.base import Base
+from sqlalchemy import engine_from_config, pool
 
 config = context.config
 if config.config_file_name is not None:

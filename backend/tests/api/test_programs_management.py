@@ -3,7 +3,6 @@
 from decimal import Decimal
 
 import pytest
-
 from app.models import Candidate, Recommendation
 from app.models.enums import PublicationStatus, UserRole
 

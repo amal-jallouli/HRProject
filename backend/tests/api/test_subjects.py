@@ -1,7 +1,6 @@
 """Matières d'une formation : CRUD, accès, validation, lecture publique."""
 
 import pytest
-
 from app.models import Subject
 from app.models.enums import UserRole
 

@@ -11,15 +11,14 @@ from datetime import date
 from decimal import Decimal
 
 import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy import select, text
-from sqlalchemy.orm import Session
-
 from app.api.deps import get_current_user_optional, get_db, get_today  # noqa: F401
 from app.db.session import engine
 from app.main import app
 from app.models import Institution, Program, ProgramYear, User
 from app.models.enums import ProgramLevel, PublicationStatus, UserRole
+from fastapi.testclient import TestClient
+from sqlalchemy import select, text
+from sqlalchemy.orm import Session
 
 TODAY = date(2026, 11, 23)
 

@@ -38,6 +38,11 @@ class Settings(BaseSettings):
         "postgresql+psycopg://smartcampus_app:smartcampus_app@localhost:5432/smartcampus"
     )
 
+    # --- Stockage local des documents (SA-41 / SA-42) ---
+    # Les chemins relatifs sont résolus depuis le répertoire backend/.
+    STORAGE_DIR: str = "storage"
+    DOCUMENT_MAX_SIZE_MB: int = 10
+
     # --- Redis ---
     REDIS_URL: str = "redis://localhost:6379/0"
 
@@ -56,7 +61,7 @@ class Settings(BaseSettings):
     VISITOR_MEMORY_MAX_MESSAGES: int = 20
     # Longueur maximale d'un message enregistré, en caractères
     VISITOR_MESSAGE_MAX_LENGTH: int = 2000
-    
+
     # --- Authentification JWT (SA-28) ---
     # Clé de signature des jetons : À REMPLACER par une vraie clé secrète en production
     JWT_SECRET_KEY: str = "dev-only-smartcampus-change-me-in-production-2026"
@@ -66,7 +71,7 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
 
     # --- LLM (SA-36) ---
-    # Modèle retenu à l'issue du benchmark SA-33, servi en local p    VISITOR_MESSAGE_MAX_LENGTH: int = 2000    VISITOR_MESSAGE_MAX_LENGTH: int = 2000ar Ollama.
+    # Modèle retenu à l'issue du benchmark SA-33, servi en local par Ollama.
     LLM_BASE_URL: str = "http://localhost:11434"
     LLM_MODEL: str = "gemma4:e2b-it-qat"
     LLM_TEMPERATURE: float = 0.2
