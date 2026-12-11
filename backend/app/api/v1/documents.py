@@ -130,6 +130,6 @@ def download_file(
     document, stream = service.file_for_document(db, user, storage, document_id)
     return StreamingResponse(
         stream,
-        media_type="application/pdf",
+        media_type=document.content_type or "application/octet-stream",
         headers={"Content-Disposition": service.content_disposition(document.original_filename)},
     )

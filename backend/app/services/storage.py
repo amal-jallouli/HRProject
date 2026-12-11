@@ -75,9 +75,11 @@ class LocalFileStorage:
         return self._path_for_key(key).is_file()
 
 
-def build_document_key(family_id: uuid.UUID, version: int) -> str:
+def build_document_key(family_id: uuid.UUID, version: int, extension: str = ".pdf") -> str:
     """Construit une clé opaque, sans réutiliser le nom fourni par l'utilisateur."""
-    return f"documents/{family_id}/v{version}-{uuid.uuid4().hex}.pdf"
+    if extension not in {".pdf", ".docx"}:
+        raise ValueError("Extension de document non autorisée.")
+    return f"documents/{family_id}/v{version}-{uuid.uuid4().hex}{extension}"
 
 
 def get_storage() -> FileStorage:
