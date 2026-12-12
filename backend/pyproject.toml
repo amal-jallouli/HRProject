@@ -28,6 +28,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+rag = ["sentence-transformers>=3,<7"]
 dev = [
     "pytest>=8.3,<9.0",
     "ruff>=0.8,<1.0",

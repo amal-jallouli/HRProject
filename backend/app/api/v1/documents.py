@@ -3,14 +3,19 @@
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, File, Form, Query, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
 from fastapi.responses import Response, StreamingResponse
+from sqlalchemy import func, select
 
 from app.api.deps import CatalogueManager, DbSession, Pagination
+from app.api.embeddings_dep import Provider
+from app.models import DocumentChunk, SyncJob
 from app.models.enums import DocumentType, PublicationStatus
 from app.schemas.common import Page
 from app.schemas.documents import DocumentOut, DocumentTitle, DocumentUpdate
+from app.schemas.rag import IndexOut, IndexStatusOut
 from app.services import documents as service
+from app.services.indexing import DocumentNotIndexable, IndexingError, index_document
 from app.services.storage import FileStorage, get_storage
 
 router = APIRouter(prefix="/documents", tags=["documents (gestion)"])
@@ -132,4 +137,58 @@ def download_file(
         stream,
         media_type=document.content_type or "application/octet-stream",
         headers={"Content-Disposition": service.content_disposition(document.original_filename)},
+    )
+
+
+@router.post("/{document_id}/index", response_model=IndexOut)
+def index(
+    document_id: uuid.UUID,
+    db: DbSession,
+    user: CatalogueManager,
+    storage: Storage,
+    provider: Provider,
+    force: bool = False,
+) -> IndexOut:
+    document = service.get_document(db, user, document_id)
+    try:
+        result = index_document(db, document, storage, provider, force=force)
+    except DocumentNotIndexable as exc:
+        raise HTTPException(409, str(exc)) from None
+    except IndexingError:
+        raise HTTPException(502, "Échec de l'indexation du document.") from None
+    return IndexOut(
+        status=result.status,
+        chunks=result.chunks,
+        warnings=result.warnings,
+        job_id=result.job_id,
+    )
+
+
+@router.get("/{document_id}/index-status", response_model=IndexStatusOut)
+def index_status(document_id: uuid.UUID, db: DbSession, user: CatalogueManager) -> IndexStatusOut:
+    document = service.get_document(db, user, document_id)
+    models = db.scalars(
+        select(DocumentChunk.embedding_model)
+        .where(DocumentChunk.document_id == document.id)
+        .distinct()
+    )
+    count = db.scalar(
+        select(func.count())
+        .select_from(DocumentChunk)
+        .where(DocumentChunk.document_id == document.id)
+    )
+    job = db.scalar(
+        select(SyncJob)
+        .where(SyncJob.document_id == document.id)
+        .order_by(SyncJob.started_at.desc().nulls_last())
+        .limit(1)
+    )
+    return IndexStatusOut(
+        document_status=document.status.value,
+        chunk_count=count or 0,
+        embedding_models=sorted(models),
+        last_job_status=job.status.value if job else None,
+        last_job_started_at=job.started_at if job else None,
+        last_job_finished_at=job.finished_at if job else None,
+        last_job_message=job.error_message if job else None,
     )
