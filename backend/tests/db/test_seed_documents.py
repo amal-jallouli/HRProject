@@ -24,8 +24,8 @@ def test_seed_documents_creates_manifest_and_is_idempotent(db, tmp_path: Path) -
 
     created = seed_documents(db, storage)
 
-    assert created == {"documents": 13, "published": 12, "drafts": 1}
-    assert db.scalar(select(func.count()).select_from(Document)) == 13
+    assert created == {"documents": 16, "published": 15, "drafts": 1}
+    assert db.scalar(select(func.count()).select_from(Document)) == 16
     draft = db.scalar(
         select(Document).where(
             Document.title == "Conditions d'admission 2026-2027 - IIT", Document.version == 2
@@ -38,7 +38,7 @@ def test_seed_documents_creates_manifest_and_is_idempotent(db, tmp_path: Path) -
             .select_from(Document)
             .where(Document.publication_status == PublicationStatus.published)
         )
-        == 12
+        == 15
     )
     fiche_programs = db.scalars(
         select(Program.name)

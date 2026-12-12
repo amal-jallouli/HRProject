@@ -2,7 +2,9 @@
 
 import hashlib
 import uuid
+import zipfile
 from datetime import UTC, datetime
+from io import BytesIO
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -249,6 +251,49 @@ def test_filename_is_sanitized(client, storage, academic_iit, auth_headers, db):
     assert document.original_filename == "evil.pdf"
     assert "evil" not in document.storage_key
     assert storage.exists(document.storage_key)
+
+
+def test_docx_upload_is_accepted_and_downloaded(client, storage, academic_iit, auth_headers):
+    docx = pytest.importorskip("docx", reason="python-docx requis")
+    output = BytesIO()
+    document = docx.Document()
+    document.add_paragraph("Document DOCX de démonstration suffisamment long pour validation.")
+    document.save(output)
+    content = output.getvalue()
+
+    created = upload(client, auth_headers(academic_iit), content, "guide.docx")
+    assert created.status_code == 201
+    body = created.json()
+    assert body["content_type"].endswith("wordprocessingml.document")
+    downloaded = client.get(f"{URL}/{body['id']}/file", headers=auth_headers(academic_iit))
+    assert downloaded.content == content
+    assert downloaded.headers["content-type"].endswith("wordprocessingml.document")
+
+
+def test_fake_docx_zip_is_rejected(client, storage, academic_iit, auth_headers):
+    output = BytesIO()
+    with zipfile.ZipFile(output, "w") as archive:
+        archive.writestr("[Content_Types].xml", "x")
+    response = upload(client, auth_headers(academic_iit), output.getvalue(), "fake.docx")
+    assert response.status_code == 415
+    assert stored_files(storage) == []
+
+
+def test_docx_name_with_pdf_content_is_stored_as_pdf(client, storage, academic_iit, auth_headers):
+    response = upload(client, auth_headers(academic_iit), make_pdf("format"), "fake.docx")
+    assert response.status_code == 201
+    assert response.json()["content_type"] == "application/pdf"
+
+
+def test_pdf_name_with_docx_content_is_stored_as_docx(client, storage, academic_iit, auth_headers):
+    docx = pytest.importorskip("docx", reason="python-docx requis")
+    output = BytesIO()
+    document = docx.Document()
+    document.add_paragraph("Contenu DOCX valide avec suffisamment de texte.")
+    document.save(output)
+    response = upload(client, auth_headers(academic_iit), output.getvalue(), "fake.pdf")
+    assert response.status_code == 201
+    assert response.json()["content_type"].endswith("wordprocessingml.document")
 
 
 def test_database_failure_after_save_removes_the_file(

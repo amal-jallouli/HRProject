@@ -4,9 +4,11 @@ import hashlib
 import logging
 import re
 import uuid
+import zipfile
 from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from io import BytesIO
 from pathlib import Path
 from urllib.parse import quote
 
@@ -75,6 +77,7 @@ class StoredUpload:
     checksum: str
     size_bytes: int
     original_filename: str
+    content_type: str
 
 
 async def store_pdf_upload(
@@ -94,16 +97,32 @@ async def store_pdf_upload(
         chunks.append(chunk)
     if not size:
         raise _error(422, "Le fichier ne peut pas être vide")
-    if prefix != b"%PDF-":
-        raise _error(415, "Le fichier doit être un PDF valide")
-    key = build_document_key(family_id, version)
+    content = b"".join(chunks)
+    if prefix == b"%PDF-":
+        content_type, extension = "application/pdf", ".pdf"
+    elif content.startswith(b"PK\x03\x04"):
+        try:
+            with zipfile.ZipFile(BytesIO(content)) as archive:
+                names = set(archive.namelist())
+                total = sum(info.file_size for info in archive.infolist())
+                if len(names) > 2000 or total > 100 * 1024 * 1024:
+                    raise ValueError
+                if "[Content_Types].xml" not in names or "word/document.xml" not in names:
+                    raise ValueError
+        except (OSError, ValueError, zipfile.BadZipFile):
+            raise _error(415, "Le fichier doit être un PDF ou DOCX valide") from None
+        content_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        extension = ".docx"
+    else:
+        raise _error(415, "Le fichier doit être un PDF ou DOCX valide")
+    key = build_document_key(family_id, version, extension)
     storage.save(key, chunks)
     filename = (
         _CONTROL_CHARS.sub("", Path(upload.filename or "document.pdf").name)
         .replace('"', "_")
         .strip()
     )
-    return StoredUpload(key, digest.hexdigest(), size, (filename or "document.pdf")[:255])
+    return StoredUpload(key, digest.hexdigest(), size, (filename or "document")[:255], content_type)
 
 
 def _remove(storage: FileStorage, key: str | None) -> None:
@@ -163,7 +182,7 @@ async def create_document(
             storage_key=stored.key,
             checksum=stored.checksum,
             original_filename=stored.original_filename,
-            content_type="application/pdf",
+            content_type=stored.content_type,
             size_bytes=stored.size_bytes,
         )
         db.add(document)
@@ -285,7 +304,7 @@ async def create_version(
             storage_key=stored.key,
             checksum=stored.checksum,
             original_filename=stored.original_filename,
-            content_type="application/pdf",
+            content_type=stored.content_type,
             size_bytes=stored.size_bytes,
         )
         db.add(document)

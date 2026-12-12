@@ -101,6 +101,16 @@ Un document possède des versions : une version passe de `draft` à `published`,
 `archived`; une seule version publiée est autorisée par famille. Les téléversements acceptent
 uniquement des PDF et respectent `DOCUMENT_MAX_SIZE_MB`.
 
+## Pipeline RAG
+
+Le pipeline est : téléversement, extraction, découpage par section, embedding, stockage vectoriel,
+puis recherche. Les chunks restent dans leur section avec un chevauchement limité; la recherche ne
+retourne que les documents publiés et autorisés. Le modèle retenu est `BAAI/bge-m3`, multilingue et
+adapté au français. Installer d'abord Torch CPU : `pip install torch --index-url https://download.pytorch.org/whl/cpu`,
+puis `pip install -e "backend[dev,rag]"`; le premier lancement télécharge environ 2 GB dans le cache Hugging Face.
+Pour la CI, définir `EMBEDDING_PROVIDER=fake`. Commandes : `make db-upgrade`, `make db-seed`,
+`make db-seed-docs`, puis `make db-index-docs`.
+
 ## Backlog
 
 | ID | Titre | Statut |

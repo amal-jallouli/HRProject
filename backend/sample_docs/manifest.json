@@ -115,5 +115,32 @@
     "program": "Master of Business Administration (MBA)",
     "family": "isb_fiche_mba.pdf",
     "version": 1
+  },
+  {
+    "file": "iit_guide_vie_etudiante.docx",
+    "title": "Guide de la vie étudiante - IIT",
+    "institution": "IIT",
+    "doc_type": "brochure",
+    "program": null,
+    "family": "iit_guide_vie_etudiante.docx",
+    "version": 1
+  },
+  {
+    "file": "iit_procedure_stage.docx",
+    "title": "Procédure de stage - IIT",
+    "institution": "IIT",
+    "doc_type": "procedure",
+    "program": null,
+    "family": "iit_procedure_stage.docx",
+    "version": 1
+  },
+  {
+    "file": "isb_reglement_etudes.docx",
+    "title": "Règlement des études - ISB",
+    "institution": "ISB",
+    "doc_type": "conditions",
+    "program": null,
+    "family": "isb_reglement_etudes.docx",
+    "version": 1
   }
 ]

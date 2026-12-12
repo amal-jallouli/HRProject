@@ -12,6 +12,7 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    SmallInteger,
     String,
     Text,
     UniqueConstraint,
@@ -95,6 +96,7 @@ class Document(Base):
 class DocumentChunk(Base):
     __tablename__ = "document_chunks"
     __table_args__ = (
+        UniqueConstraint("document_id", "chunk_index"),
         # Recherche vectorielle RAG : similarité cosinus (index HNSW de pgvector)
         Index(
             "ix_document_chunks_embedding_hnsw",
@@ -111,6 +113,13 @@ class DocumentChunk(Base):
     )
     content: Mapped[str] = mapped_column(Text)
     embedding: Mapped[list[float] | None] = mapped_column(Vector(EMBEDDING_DIM))
+    chunk_index: Mapped[int] = mapped_column(Integer)
+    section_title: Mapped[str | None] = mapped_column(String(255))
+    page_start: Mapped[int | None] = mapped_column(SmallInteger)
+    page_end: Mapped[int | None] = mapped_column(SmallInteger)
+    embedding_model: Mapped[str] = mapped_column(String(100))
+    char_count: Mapped[int] = mapped_column(Integer)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=_NOW)
 
 
 class SyncJob(Base):

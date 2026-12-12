@@ -22,9 +22,13 @@ dependencies = [
     "bcrypt>=4.2,<6.0",
     "pyjwt>=2.9,<3.0",
     "httpx>=0.28,<1.0",
+    "pymupdf>=1.24,<2.0",
+    "python-docx>=1.1,<2.0",
+    "sentence-transformers>=3.0,<4.0",
 ]
 
 [project.optional-dependencies]
+rag = ["sentence-transformers>=3,<7"]
 dev = [
     "pytest>=8.3,<9.0",
     "ruff>=0.8,<1.0",
