@@ -26,6 +26,8 @@ def search(
             program_id=data.program_id,
             doc_types=data.doc_types,
             include_unpublished=data.include_unpublished,
+            include_general=data.include_general,
+            min_score=data.min_score,
         )
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from None

@@ -7,6 +7,7 @@ from pathlib import Path
 import pymupdf
 import pytest
 from app.api.embeddings_dep import embedding_provider
+from app.core.config import settings
 from app.main import app
 from app.models import Document
 from app.models.enums import DocumentType, PublicationStatus, UserRole
@@ -31,7 +32,8 @@ def storage(tmp_path: Path):
 
 
 @pytest.fixture(autouse=True)
-def fake_provider():
+def fake_provider(monkeypatch):
+    monkeypatch.setattr(settings, "RAG_MIN_SCORE", 0.0)
     app.dependency_overrides[embedding_provider] = lambda: FakeEmbeddingProvider()
     yield
     app.dependency_overrides.pop(embedding_provider, None)
@@ -239,7 +241,14 @@ def test_embedding_service_unavailable_returns_503(
 # ---------------------------------------------------------------------------- search
 @pytest.mark.parametrize(
     "body",
-    [{"query": ""}, {"query": "   "}, {"query": "x", "k": 0}, {"query": "x", "k": 100}],
+    [
+        {"query": ""},
+        {"query": "   "},
+        {"query": "x", "k": 0},
+        {"query": "x", "k": 100},
+        {"query": "x", "min_score": -0.01},
+        {"query": "x", "min_score": 1.01},
+    ],
 )
 def test_search_validation_errors_return_422(client, storage, admin, auth_headers, body):
     assert client.post(SEARCH, headers=auth_headers(admin), json=body).status_code == 422
@@ -325,6 +334,27 @@ def test_search_filters_by_institution_and_type(
     only_faq = search(client, headers, marker, doc_types=["faq"]).json()
     assert {item["document_id"] for item in only_faq} == {faq["id"]}
     assert search(client, headers, marker, institution_code="ISB").json() == []
+
+
+def test_search_passes_general_document_filter(
+    client, storage, academic_iit, auth_headers, marker, make_program
+):
+    headers = auth_headers(academic_iit)
+    program = make_program()
+    specific = upload(
+        client, headers, pdf_bytes(marker), program_id=str(program.id)
+    )
+    general = upload(client, headers, pdf_bytes(marker))
+    for document in (specific, general):
+        index(client, headers, document["id"])
+        publish(client, headers, document["id"])
+
+    included = search(client, headers, marker, program_id=str(program.id)).json()
+    excluded = search(
+        client, headers, marker, program_id=str(program.id), include_general=False
+    ).json()
+    assert {item["document_id"] for item in included} == {specific["id"], general["id"]}
+    assert {item["document_id"] for item in excluded} == {specific["id"]}
 
 
 def test_published_status_is_not_changed_by_search_or_indexing(

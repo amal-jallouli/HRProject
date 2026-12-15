@@ -5,6 +5,7 @@ import uuid
 from pathlib import Path
 
 import pytest
+from app.core.config import settings
 from app.db.index_documents import index_all
 from app.db.rag_check import format_result, run_check
 from app.models import Document, DocumentChunk
@@ -16,6 +17,11 @@ from sqlalchemy import delete, func, select
 
 SAMPLE_DIR = Path(__file__).parents[2] / "sample_docs"
 DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+
+
+@pytest.fixture(autouse=True)
+def use_fake_embedding_score_range(monkeypatch):
+    monkeypatch.setattr(settings, "RAG_MIN_SCORE", 0.0)
 
 
 @pytest.fixture(autouse=True)
@@ -160,6 +166,37 @@ def test_search_over_samples_returns_only_published_versions(db, storage, provid
         for r in results
         if "conditions" in r.document_title.lower() and "IIT" in r.document_title
     )
+
+
+def test_rag_evaluation_question_set_meets_retrieval_quality_targets(
+    db, storage, provider, samples
+):
+    index_all(db, storage, provider, only_published=True)
+    questions_path = Path(__file__).parents[1] / "data" / "rag_eval_questions.json"
+    questions = [
+        question
+        for question in json.loads(questions_path.read_text(encoding="utf-8"))
+        if question["language"] != "tn_ar" and question["relevant_document_titles"]
+    ]
+    reciprocal_ranks = []
+
+    for question in questions:
+        results = search_chunks(db, provider, question["query"], k=3)
+        expected_titles = set(question["relevant_document_titles"])
+        rank = next(
+            (
+                position
+                for position, result in enumerate(results, start=1)
+                if result.document_title in expected_titles
+            ),
+            None,
+        )
+        reciprocal_ranks.append(1 / rank if rank else 0)
+
+    hit_rate_at_3 = sum(rank > 0 for rank in reciprocal_ranks) / len(questions)
+    mean_reciprocal_rank_at_3 = sum(reciprocal_ranks) / len(reciprocal_ranks)
+    assert hit_rate_at_3 >= 0.8, f"Hit@3={hit_rate_at_3:.2f}"
+    assert mean_reciprocal_rank_at_3 >= 0.6, f"MRR@3={mean_reciprocal_rank_at_3:.2f}"
 
 
 def test_institution_filter_over_samples(db, storage, provider, samples):

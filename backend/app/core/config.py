@@ -5,7 +5,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Annotated
 
-from pydantic import SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 # backend/app/core/config.py -> backend/ -> racine du dépôt
@@ -54,6 +54,16 @@ class Settings(BaseSettings):
     CHUNK_MAX_CHARS: int = 1500
     CHUNK_OVERLAP_CHARS: int = 150
     CHUNK_MIN_CHARS: int = 200
+    RAG_MIN_SCORE: float = Field(default=0.5, ge=0.0, le=1.0)
+    RAG_MAX_CHUNKS_PER_FAMILY: int = Field(default=1, ge=1, le=20)
+    # Budget total du contexte documentaire transmis au LLM, en caractères (SA-54)
+    RAG_MAX_CONTEXT_CHARS: int = Field(default=8000, ge=500)
+
+    # --- Réordonnancement de la recherche (SA-58) ---
+    # Recherche hybride : mélange de la similarité vectorielle et du recouvrement lexical
+    RAG_RERANK_ENABLED: bool = False
+    RAG_RERANK_ALPHA: float = Field(default=0.5, ge=0.0, le=1.0)
+    RAG_RERANK_CANDIDATES: int = Field(default=20, ge=1, le=200)
 
     # --- Redis ---
     REDIS_URL: str = "redis://localhost:6379/0"
@@ -94,6 +104,16 @@ class Settings(BaseSettings):
     LLM_API_KEY: SecretStr | None = None
     # Nombre de messages récents de la session transmis au modèle (SA-37)
     LLM_HISTORY_MAX_MESSAGES: int = 10
+
+    # --- Agent (SA-60) ---
+    # Nom de l'agent, tracé dans agent_runs.agent_name
+    AGENT_NAME: str = "smartcampus-orientation"
+    # Nombre maximal d'allers-retours outil <-> LLM dans une même requête
+    AGENT_MAX_TOOL_ROUNDS: int = Field(default=3, ge=1, le=10)
+    # Délai maximal d'exécution d'UN outil, en secondes (garde-fou SA-63)
+    AGENT_TOOL_TIMEOUT_SECONDS: float = Field(default=10.0, gt=0)
+    # Budget de temps TOTAL d'une requête agent (LLM + outils), en secondes
+    AGENT_TOTAL_TIMEOUT_SECONDS: float = Field(default=60.0, gt=0)
 
     @field_validator("BACKEND_CORS_ORIGINS", mode="before")
     @classmethod

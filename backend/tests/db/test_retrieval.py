@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pymupdf
 import pytest
+from app.core.config import settings
 from app.models import Document, DocumentChunk
 from app.models.enums import DocumentType, PublicationStatus, UserRole
 from app.services.embeddings import FakeEmbeddingProvider
@@ -21,6 +22,11 @@ PUBLISHED, DRAFT, ARCHIVED = (
     PublicationStatus.draft,
     PublicationStatus.archived,
 )
+
+
+@pytest.fixture(autouse=True)
+def use_fake_embedding_score_range(monkeypatch):
+    monkeypatch.setattr(settings, "RAG_MIN_SCORE", 0.0)
 
 
 @pytest.fixture
@@ -259,7 +265,33 @@ def test_k_limits_the_number_of_results(db, provider, marker, make_indexed):
     assert len(search(db, provider, marker, k=2)) == 2
 
 
-def test_k_is_capped_at_twenty(db, provider, marker, storage, iit):
+def test_search_returns_at_most_one_chunk_per_document_family(db, provider, make_indexed):
+    first = make_indexed(text="robotique club campus")
+    chunk = db.query(DocumentChunk).filter_by(document_id=first.id).first()
+    for chunk_index in range(1, 4):
+        db.add(
+            DocumentChunk(
+                document_id=first.id,
+                chunk_index=chunk_index,
+                content=chunk.content,
+                section_title=chunk.section_title,
+                page_start=chunk.page_start,
+                page_end=chunk.page_end,
+                embedding=chunk.embedding,
+                embedding_model=chunk.embedding_model,
+                char_count=chunk.char_count,
+            )
+        )
+    make_indexed(text="robotique club étudiant", heading="Club étudiant")
+
+    results = search_chunks(db, provider, "robotique club", k=3, min_score=0.0)
+
+    assert len(results) == 2
+    assert len({result.family_id for result in results}) == len(results)
+
+
+def test_k_is_capped_at_twenty(db, provider, marker, storage, iit, monkeypatch):
+    monkeypatch.setattr(settings, "RAG_MAX_CHUNKS_PER_FAMILY", 20)
     document = WordDocument()
     for number in range(25):
         document.add_heading(f"Partie {number}", 1)
@@ -288,8 +320,42 @@ def test_k_is_capped_at_twenty(db, provider, marker, storage, iit):
 
 def test_min_score_filters_weak_matches(db, provider, marker, make_indexed):
     make_indexed()
-    assert search(db, provider, marker, min_score=2.0) == []
+    assert search(db, provider, marker, min_score=1.0) == []
     assert len(search(db, provider, marker, min_score=0.1)) == 1
+
+
+def test_configured_min_score_is_applied_and_can_be_overridden(
+    db, provider, marker, make_indexed, monkeypatch
+):
+    make_indexed()
+    monkeypatch.setattr(settings, "RAG_MIN_SCORE", 1.0)
+
+    assert search(db, provider, marker) == []
+    assert search(db, provider, marker, min_score=0.0)
+
+
+def test_search_normalizes_unicode_and_whitespace_before_embedding(db, provider, monkeypatch):
+    queries = []
+    embed_query = provider.embed_query
+
+    def record_query(query: str) -> list[float]:
+        queries.append(query)
+        return embed_query(query)
+
+    monkeypatch.setattr(provider, "embed_query", record_query)
+    search_chunks(db, provider, "  cafe\u0301\t frais   ", min_score=0.0)
+
+    assert queries == ["café frais"]
+
+
+def test_min_score_must_be_optional_or_within_the_similarity_range():
+    from app.schemas.rag import SearchIn
+
+    assert SearchIn(query="frais").min_score is None
+    assert SearchIn(query="frais", min_score=0.0).min_score == 0.0
+    assert SearchIn(query="frais", min_score=1.0).min_score == 1.0
+    with pytest.raises(ValueError):
+        SearchIn(query="frais", min_score=1.01)
 
 
 def test_empty_query_is_rejected(db, provider):
