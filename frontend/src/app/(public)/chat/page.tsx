@@ -1,80 +1,157 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { getHealth, type HealthResponse } from "@/lib/api";
+import { askRag, createVisitorSession, type Source } from "@/lib/api";
+
+type ChatMessage =
+  | { role: "user"; content: string }
+  | { role: "assistant"; content: string; sources: Source[]; found: boolean };
+
+function Sources({ sources }: { sources: Source[] }) {
+  if (sources.length === 0) return null;
+  return (
+    <ul className="mt-2 space-y-1 border-t pt-2 text-xs text-muted-foreground">
+      {sources.map((source) => (
+        <li key={source.chunk_id}>
+          <span className="font-medium text-foreground">{source.document_title}</span>
+          {source.institution_code ? ` — ${source.institution_code}` : ""}
+          {source.section_title ? ` · ${source.section_title}` : ""}
+          {source.page_start ? ` · p.${source.page_start}` : ""}
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export default function ChatPage() {
-  const [health, setHealth] = useState<HealthResponse | null>(null);
+  const [token, setToken] = useState<string | null>(null);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [input, setInput] = useState("");
+  const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const bottomRef = useRef<HTMLDivElement>(null);
 
-  const checkHealth = useCallback(async () => {
-    setLoading(true);
-    setError(null);
+  const startSession = useCallback(async (): Promise<string | null> => {
     try {
-      setHealth(await getHealth());
+      const session = await createVisitorSession();
+      setToken(session.token);
+      setError(null);
+      return session.token;
     } catch (err) {
-      setHealth(null);
+      setToken(null);
       setError(err instanceof Error ? err.message : "Erreur inconnue");
-    } finally {
-      setLoading(false);
+      return null;
     }
   }, []);
 
   useEffect(() => {
-    void checkHealth();
-  }, [checkHealth]);
+    void startSession();
+  }, [startSession]);
+
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
+
+  const send = useCallback(async () => {
+    const message = input.trim();
+    if (!message || sending) return;
+    setSending(true);
+    setError(null);
+    setMessages((prev) => [...prev, { role: "user", content: message }]);
+    setInput("");
+
+    const current = token ?? (await startSession());
+    try {
+      if (!current) return;
+      const answer = await askRag(current, { message });
+      setMessages((prev) => [
+        ...prev,
+        { role: "assistant", content: answer.reponse, sources: answer.sources, found: answer.found },
+      ]);
+    } catch {
+      // Le jeton a peut-être expiré : nouvelle session puis un unique nouvel essai.
+      const fresh = await startSession();
+      try {
+        if (!fresh) return;
+        const answer = await askRag(fresh, { message });
+        setMessages((prev) => [
+          ...prev,
+          {
+            role: "assistant",
+            content: answer.reponse,
+            sources: answer.sources,
+            found: answer.found,
+          },
+        ]);
+      } catch (retryError) {
+        setError(retryError instanceof Error ? retryError.message : "Erreur inconnue");
+      }
+    } finally {
+      setSending(false);
+    }
+  }, [input, sending, token, startSession]);
 
   return (
-    <main className="container flex min-h-screen flex-col items-center justify-center gap-6 py-24">
-      <div className="w-full max-w-lg space-y-4 rounded-lg border bg-card p-8 text-card-foreground shadow-sm">
-        <h1 className="text-2xl font-semibold">Liaison avec l&apos;API</h1>
-        <p className="text-sm text-muted-foreground">
-          Cette page vérifie la communication avec le backend via{" "}
-          <code className="rounded bg-muted px-1 py-0.5">GET /api/v1/health</code>.
-        </p>
+    <main className="container flex min-h-screen flex-col items-center py-16">
+      <div className="flex w-full max-w-2xl flex-1 flex-col gap-4 rounded-lg border bg-card p-6 text-card-foreground shadow-sm">
+        <header className="space-y-1">
+          <h1 className="text-2xl font-semibold">Assistant SmartCampus AI</h1>
+          <p className="text-sm text-muted-foreground">
+            Posez une question : la réponse s&apos;appuie uniquement sur les documents officiels,
+            qui sont cités en source.
+          </p>
+          {!token && <p className="text-xs text-muted-foreground">Initialisation de la session…</p>}
+        </header>
 
-        <div className="rounded-md border bg-muted/40 p-4 text-sm">
-          {loading && <p>Vérification en cours…</p>}
-
-          {!loading && error && (
-            <p className="text-destructive">
-              API injoignable : {error}. Vérifiez que le backend tourne sur{" "}
-              <code>NEXT_PUBLIC_API_URL</code>.
-            </p>
+        <div className="flex-1 space-y-3 overflow-y-auto">
+          {messages.map((message, index) =>
+            message.role === "user" ? (
+              <div key={index} className="flex justify-end">
+                <p className="max-w-[80%] rounded-lg bg-primary px-3 py-2 text-sm text-primary-foreground">
+                  {message.content}
+                </p>
+              </div>
+            ) : (
+              <div key={index} className="flex justify-start">
+                <div className="max-w-[85%] rounded-lg border bg-muted/40 px-3 py-2 text-sm">
+                  <p>{message.content}</p>
+                  {message.sources.length > 0 && <Sources sources={message.sources} />}
+                </div>
+              </div>
+            ),
           )}
-
-          {!loading && health && (
-            <dl className="space-y-1">
-              <div className="flex justify-between gap-4">
-                <dt className="text-muted-foreground">Statut</dt>
-                <dd className="font-medium text-green-600">{health.status}</dd>
-              </div>
-              <div className="flex justify-between gap-4">
-                <dt className="text-muted-foreground">Service</dt>
-                <dd className="font-medium">{health.service}</dd>
-              </div>
-              <div className="flex justify-between gap-4">
-                <dt className="text-muted-foreground">Version</dt>
-                <dd className="font-medium">{health.version}</dd>
-              </div>
-              <div className="flex justify-between gap-4">
-                <dt className="text-muted-foreground">Environnement</dt>
-                <dd className="font-medium">{health.environment}</dd>
-              </div>
-              <div className="flex justify-between gap-4">
-                <dt className="text-muted-foreground">Base de données</dt>
-                <dd className="font-medium">{health.dependencies?.database ?? "—"}</dd>
-              </div>
-            </dl>
-          )}
+          {sending && <p className="text-sm text-muted-foreground">Recherche dans les documents…</p>}
+          <div ref={bottomRef} />
         </div>
 
-        <Button onClick={() => void checkHealth()} disabled={loading}>
-          Revérifier
-        </Button>
+        {error && (
+          <p className="text-sm text-destructive">
+            API injoignable : {error}. Vérifiez que le backend tourne sur{" "}
+            <code>NEXT_PUBLIC_API_URL</code>.
+          </p>
+        )}
+
+        <form
+          className="flex gap-2"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void send();
+          }}
+        >
+          <input
+            className="flex-1 rounded-md border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            placeholder="Ex. : Quelles sont les conditions d'admission ?"
+            value={input}
+            maxLength={2000}
+            onChange={(event) => setInput(event.target.value)}
+            disabled={sending}
+          />
+          <Button type="submit" disabled={sending || input.trim().length === 0}>
+            Envoyer
+          </Button>
+        </form>
       </div>
     </main>
   );

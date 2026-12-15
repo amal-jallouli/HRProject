@@ -1,0 +1,245 @@
+[
+  {
+    "id": "FR-STAGE-01",
+    "language": "fr",
+    "difficulty": "facile",
+    "query": "Quelle convention de stage doit être signée avant le début du stage ?",
+    "expected_answer": "La convention de stage doit être signée avant le premier jour du stage ; un stage commencé sans convention n'est pas reconnu par l'institut.",
+    "relevant_document_titles": ["Procédure de stage - IIT"]
+  },
+  {
+    "id": "FR-PAIEMENT-01",
+    "language": "fr",
+    "difficulty": "moyen",
+    "query": "Comment payer les frais de scolarité en tranches ?",
+    "expected_answer": "À l'IIT, le paiement se fait en 3 tranches : 50 % à l'inscription, 25 % en janvier et 25 % en avril.",
+    "relevant_document_titles": [
+      "FAQ des candidats - IIT",
+      "Frais de scolarité et modalités de paiement 2026-2027 - IIT"
+    ]
+  },
+  {
+    "id": "FR-MBA-01",
+    "language": "fr",
+    "difficulty": "facile",
+    "query": "Quelle est la durée du MBA à l'ISB et est-il enseigné en anglais ?",
+    "expected_answer": "Le MBA de l'ISB dure 2 ans et il est enseigné à 100 % en anglais.",
+    "relevant_document_titles": ["Fiche formation - MBA"]
+  },
+  {
+    "id": "FR-LOGICIEL-01",
+    "language": "fr",
+    "difficulty": "moyen",
+    "query": "Quelles matières et quels débouchés pour le génie logiciel à l'IIT ?",
+    "expected_answer": "Matières : Algorithmique, Programmation orientée objet, Développement web, Génie logiciel, Bases de données, Intelligence artificielle. Débouchés : développeur logiciel, développeur web, ingénieur logiciel junior.",
+    "relevant_document_titles": ["Fiche formation - Génie Logiciel et Systèmes Intelligents"]
+  },
+  {
+    "id": "FR-ADMISSION-01",
+    "language": "fr",
+    "difficulty": "facile",
+    "query": "Quelle moyenne minimale est requise pour le MBA de l'ISB ?",
+    "expected_answer": "Le MBA de l'ISB exige une moyenne minimale de 12.00 / 20.",
+    "relevant_document_titles": [
+      "Fiche formation - MBA",
+      "Conditions d'admission 2026-2027 - ISB"
+    ]
+  },
+  {
+    "id": "FR-PREINSCRIPTION-01",
+    "language": "fr",
+    "difficulty": "difficile",
+    "query": "Quelles sont les étapes de préinscription à l'IIT et le consentement requis ?",
+    "expected_answer": "Sept étapes : discuter avec l'assistant, consulter frais et conditions, créer la préinscription en acceptant le consentement relatif aux données personnelles, passer le QCM d'orientation, choisir un créneau d'entretien, passer l'entretien de motivation, puis finaliser l'inscription.",
+    "relevant_document_titles": ["Procédure de préinscription - IIT"]
+  },
+  {
+    "id": "FR-VIE-ETUDIANTE-01",
+    "language": "fr",
+    "difficulty": "facile",
+    "query": "Quels clubs de robotique et d'intelligence artificielle existent sur le campus ?",
+    "expected_answer": "L'IIT propose un club de robotique et d'objets connectés et un club d'intelligence artificielle (ainsi qu'un club de programmation compétitive et un club de théâtre et d'éloquence).",
+    "relevant_document_titles": ["Guide de la vie étudiante - IIT"]
+  },
+  {
+    "id": "FR-GENIECIVIL-01",
+    "language": "fr",
+    "difficulty": "facile",
+    "query": "Quelle est la durée et les débouchés du cycle ingénieur Génie Civil à l'IIT ?",
+    "expected_answer": "Le cycle ingénieur Génie Civil dure 3 ans. Débouchés : ingénieur bâtiment et travaux publics, ingénieur structures, conducteur de travaux.",
+    "relevant_document_titles": ["Brochure des formations 2026-2027 - IIT"]
+  },
+  {
+    "id": "FR-MECANIQUE-01",
+    "language": "fr",
+    "difficulty": "moyen",
+    "query": "Quels sont les frais annuels du cycle ingénieur Génie Mécanique à l'IIT ?",
+    "expected_answer": "La scolarité du cycle ingénieur Génie Mécanique est de 7 500 TND par an, avec 400 TND de frais d'inscription.",
+    "relevant_document_titles": [
+      "Frais de scolarité et modalités de paiement 2026-2027 - IIT",
+      "Brochure des formations 2026-2027 - IIT"
+    ]
+  },
+  {
+    "id": "FR-COMPTA-01",
+    "language": "fr",
+    "difficulty": "moyen",
+    "query": "Quelles matières et débouchés du mastère professionnel en comptabilité à l'ISB ?",
+    "expected_answer": "Matières : Comptabilité approfondie, Audit, Fiscalité, Contrôle de gestion. Débouchés : comptable, auditeur junior, contrôleur de gestion, préparation à l'expertise comptable.",
+    "relevant_document_titles": ["Brochure des formations 2026-2027 - ISB"]
+  },
+  {
+    "id": "FR-DROIT-01",
+    "language": "fr",
+    "difficulty": "moyen",
+    "query": "Quelle est la durée de la licence fondamentale en droit privé et quels sont ses débouchés ?",
+    "expected_answer": "La licence fondamentale en droit privé dure 3 ans. Débouchés : poursuite en mastère de droit, juriste d'entreprise, carrières judiciaires et juridiques.",
+    "relevant_document_titles": ["Brochure des formations 2026-2027 - ISB"]
+  },
+  {
+    "id": "FR-MARKETING-01",
+    "language": "fr",
+    "difficulty": "facile",
+    "query": "Quels sont les débouchés du mastère professionnel en marketing à l'ISB ?",
+    "expected_answer": "Débouchés : responsable marketing, chef de produit, responsable marketing digital.",
+    "relevant_document_titles": ["Brochure des formations 2026-2027 - ISB"]
+  },
+  {
+    "id": "FR-PREPA-01",
+    "language": "fr",
+    "difficulty": "moyen",
+    "query": "Quelles sections de bac sont acceptées pour le cycle préparatoire de l'IIT ?",
+    "expected_answer": "Le cycle préparatoire de l'IIT accepte les sections Mathématiques, Sciences expérimentales, Informatique et Sciences techniques.",
+    "relevant_document_titles": [
+      "Brochure des formations 2026-2027 - IIT",
+      "Conditions d'admission 2026-2027 - IIT"
+    ]
+  },
+  {
+    "id": "FR-BIGDATA-01",
+    "language": "fr",
+    "difficulty": "moyen",
+    "query": "Quelles matières pour la licence Big Data et Data Analytics à l'IIT ?",
+    "expected_answer": "Matières indicatives : Python, Bases de données, Statistiques, Big Data, Visualisation de données, Introduction au Machine Learning.",
+    "relevant_document_titles": ["Brochure des formations 2026-2027 - IIT"]
+  },
+  {
+    "id": "FR-FRAIS-GL-01",
+    "language": "fr",
+    "difficulty": "facile",
+    "query": "Quels sont les frais de scolarité annuels de la licence Génie Logiciel à l'IIT ?",
+    "expected_answer": "La licence Génie Logiciel coûte 6 000 TND par an, avec 300 TND de frais d'inscription.",
+    "relevant_document_titles": [
+      "Fiche formation - Génie Logiciel et Systèmes Intelligents",
+      "Frais de scolarité et modalités de paiement 2026-2027 - IIT"
+    ]
+  },
+  {
+    "id": "FR-RECLAMATION-01",
+    "language": "fr",
+    "difficulty": "moyen",
+    "query": "Comment déposer une réclamation après la publication des résultats à l'ISB ?",
+    "expected_answer": "L'étudiant peut déposer une demande de réexamen auprès de la direction des études, par écrit, après la publication des résultats.",
+    "relevant_document_titles": ["Règlement des études - ISB"]
+  },
+  {
+    "id": "FR-STAGE-ETAPES-01",
+    "language": "fr",
+    "difficulty": "moyen",
+    "query": "Quelles sont les étapes pour effectuer un stage à l'IIT ?",
+    "expected_answer": "Trouver une entreprise d'accueil et une proposition de sujet, faire valider le sujet par le responsable pédagogique, signer la convention tripartite, effectuer le stage avec un encadrant professionnel et un encadrant académique, puis rédiger le rapport et le soutenir devant un jury.",
+    "relevant_document_titles": ["Procédure de stage - IIT"]
+  },
+  {
+    "id": "AZ-FRAIS-01",
+    "language": "arabizi",
+    "difficulty": "moyen",
+    "query": "Chnowa les frais de scolarité MBA fel ISB ?",
+    "expected_answer": "Le MBA de l'ISB coûte 8 000 TND par an, avec 400 TND de frais d'inscription.",
+    "relevant_document_titles": [
+      "Fiche formation - MBA",
+      "Frais de scolarité et modalités de paiement 2026-2027 - ISB"
+    ]
+  },
+  {
+    "id": "MX-ADMISSION-01",
+    "language": "mixte",
+    "difficulty": "moyen",
+    "query": "Pour le MBA fel ISB, quelle moyenne minimale faut-il ?",
+    "expected_answer": "Il faut une moyenne minimale de 12.00 / 20 pour le MBA de l'ISB.",
+    "relevant_document_titles": [
+      "Fiche formation - MBA",
+      "Conditions d'admission 2026-2027 - ISB"
+    ]
+  },
+  {
+    "id": "MX-PREINSCRIPTION-01",
+    "language": "mixte",
+    "difficulty": "difficile",
+    "query": "Chnowa les étapes pour faire la préinscription à l'IIT ?",
+    "expected_answer": "Sept étapes, du dialogue avec l'assistant jusqu'à la finalisation de l'inscription après la décision d'admission, incluant l'acceptation du consentement sur les données personnelles, le QCM d'orientation et l'entretien de motivation.",
+    "relevant_document_titles": ["Procédure de préinscription - IIT"]
+  },
+  {
+    "id": "TN-ADMISSION-01",
+    "language": "tn_ar",
+    "difficulty": "moyen",
+    "query": "شنوة شروط القبول في الماستر MBA في ISB؟",
+    "expected_answer": "المعدل الأدنى المطلوب لـ MBA في ISB هو 12.00 / 20، والقبول يكون على ملف ثم مقابلة تحفيزية.",
+    "relevant_document_titles": [
+      "Fiche formation - MBA",
+      "Conditions d'admission 2026-2027 - ISB"
+    ]
+  },
+  {
+    "id": "TN-FRAIS-01",
+    "language": "tn_ar",
+    "difficulty": "moyen",
+    "query": "قداش المصاريف السنوية لماجستير MBA في ISB؟",
+    "expected_answer": "مصاريف MBA في ISB هي 8 000 دينار سنويا، مع 400 دينار معلوم تسجيل.",
+    "relevant_document_titles": [
+      "Fiche formation - MBA",
+      "Frais de scolarité et modalités de paiement 2026-2027 - ISB"
+    ]
+  },
+  {
+    "id": "NO-ANSWER-01",
+    "language": "fr",
+    "difficulty": "facile",
+    "query": "Quelle est la meilleure recette de couscous tunisien ?",
+    "expected_answer": null,
+    "relevant_document_titles": []
+  },
+  {
+    "id": "NO-ANSWER-02",
+    "language": "fr",
+    "difficulty": "facile",
+    "query": "Quel temps fera-t-il à Sfax demain ?",
+    "expected_answer": null,
+    "relevant_document_titles": []
+  },
+  {
+    "id": "NO-ANSWER-03",
+    "language": "fr",
+    "difficulty": "facile",
+    "query": "Comment utiliser une carte bancaire dans une boutique ?",
+    "expected_answer": null,
+    "relevant_document_titles": []
+  },
+  {
+    "id": "NO-ANSWER-04",
+    "language": "fr",
+    "difficulty": "moyen",
+    "query": "Y a-t-il une résidence universitaire sur le campus de l'IIT ?",
+    "expected_answer": null,
+    "relevant_document_titles": []
+  },
+  {
+    "id": "NO-ANSWER-05",
+    "language": "fr",
+    "difficulty": "moyen",
+    "query": "Quel est le classement mondial de l'IIT ?",
+    "expected_answer": null,
+    "relevant_document_titles": []
+  }
+]

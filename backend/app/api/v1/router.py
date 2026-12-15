@@ -2,7 +2,17 @@
 
 from fastapi import APIRouter
 
-from app.api.v1 import auth, catalogue, documents, health, llm, programs, rag, visitor_sessions
+from app.api.v1 import (
+    agent,
+    auth,
+    catalogue,
+    documents,
+    health,
+    llm,
+    programs,
+    rag,
+    visitor_sessions,
+)
 
 api_router = APIRouter()
 api_router.include_router(health.router)
@@ -12,4 +22,5 @@ api_router.include_router(documents.router)
 api_router.include_router(rag.router)
 api_router.include_router(visitor_sessions.router)
 api_router.include_router(llm.router)
+api_router.include_router(agent.router)
 api_router.include_router(auth.router)

@@ -17,7 +17,14 @@ from fastapi import status
 
 from app.core.config import Settings, settings
 from app.core.exceptions import AppError
-from app.services.llm_prompt import INTENTIONS, MESSAGE_REPLI, OUTPUT_SCHEMA, SYSTEM_PROMPT
+from app.services.llm_prompt import (
+    INTENTIONS,
+    MESSAGE_REPLI,
+    OUTPUT_SCHEMA,
+    RAG_SYSTEM_PROMPT,
+    SYSTEM_PROMPT,
+)
+from app.services.retrieval import RetrievedChunk
 
 
 @dataclass
@@ -51,13 +58,19 @@ class LLMClient:
             transport=self._transport,
         )
 
-    def chat(self, messages: list[dict[str, str]]) -> str:
-        """Envoie les messages au modèle et renvoie le texte brut de sa réponse."""
+    def chat(
+        self, messages: list[dict[str, str]], response_format: dict[str, Any] | None = None
+    ) -> str:
+        """Envoie les messages au modèle et renvoie le texte brut de sa réponse.
+
+        `response_format` remplace le schéma JSON par défaut (SA-60 : le schéma de l'agent
+        ajoute un champ `action`). Sans argument, le comportement est inchangé.
+        """
         payload: dict[str, Any] = {
             "model": self.config.LLM_MODEL,
             "messages": messages,
             "stream": False,
-            "format": OUTPUT_SCHEMA,
+            "format": OUTPUT_SCHEMA if response_format is None else response_format,
             "think": False,
             "options": {
                 "temperature": self.config.LLM_TEMPERATURE,
@@ -135,6 +148,68 @@ def construire_messages(
                 f"{connu}",
             }
         )
+    messages += historique or []
+    messages.append({"role": "user", "content": question})
+    return messages
+
+
+def limiter_contexte(
+    passages: list[RetrievedChunk], budget: int | None = None
+) -> list[RetrievedChunk]:
+    """Garde les meilleurs passages tant que le budget de contexte n'est pas dépassé (SA-54).
+
+    Les passages arrivent déjà triés par pertinence : on les conserve dans cet ordre et on
+    s'arrête avant de dépasser le budget (métadonnées comprises). Le premier passage est
+    toujours conservé : si une source a été trouvée, elle est transmise au modèle.
+    """
+    limite = settings.RAG_MAX_CONTEXT_CHARS if budget is None else budget
+    retenus: list[RetrievedChunk] = []
+    utilises = 0
+    for passage in passages:
+        cout = len(passage.content) + len(passage.document_title or "") + 200
+        if retenus and utilises + cout > limite:
+            break
+        retenus.append(passage)
+        utilises += cout
+    return retenus
+
+
+def construire_messages_rag(
+    question: str,
+    passages: list[RetrievedChunk],
+    historique: list[dict[str, str]] | None = None,
+    fiche: dict[str, object] | None = None,
+) -> list[dict[str, str]]:
+    """Construit le contexte RAG sans exposer de métadonnées internes du document."""
+    passages = limiter_contexte(passages)
+    messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+    if fiche:
+        connu = json.dumps(fiche, ensure_ascii=False, default=str)
+        messages.append(
+            {
+                "role": "system",
+                "content": f"Informations déjà connues sur le candidat (ne pas les redemander) : "
+                f"{connu}",
+            }
+        )
+
+    sources = [
+        {
+            "document_title": passage.document_title,
+            "institution_code": passage.institution_code,
+            "section_title": passage.section_title,
+            "page_start": passage.page_start,
+            "page_end": passage.page_end,
+            "content": passage.content,
+            "document_id": str(passage.document_id),
+            "chunk_id": str(passage.chunk_id),
+        }
+        for passage in passages
+    ]
+    sources_json = json.dumps(sources, ensure_ascii=False)
+    sources_json = sources_json.replace("<", "\\u003c").replace(">", "\\u003e")
+    messages.append({"role": "system", "content": RAG_SYSTEM_PROMPT})
+    messages.append({"role": "user", "content": f"<sources>{sources_json}</sources>"})
     messages += historique or []
     messages.append({"role": "user", "content": question})
     return messages
