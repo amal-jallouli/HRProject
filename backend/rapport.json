@@ -1,0 +1,488 @@
+{
+  "provider": "BAAI/bge-m3",
+  "k": 3,
+  "rerank": false,
+  "generate": false,
+  "summary": {
+    "n_questions": 27,
+    "n_answerable": 22,
+    "n_no_answer": 5,
+    "hit_rate": 1.0,
+    "mrr": 0.9545454545454546,
+    "no_answer_rejection": 0.6,
+    "context_precision": 0.5151515151515151,
+    "context_recall": 1.0,
+    "answer_relevancy": null,
+    "faithfulness": null,
+    "uses_llm_judge": false
+  },
+  "questions": [
+    {
+      "id": "FR-STAGE-01",
+      "language": "fr",
+      "difficulty": "facile",
+      "answerable": true,
+      "retrieved_titles": [
+        "Procédure de stage - IIT",
+        "Fiche formation - Génie Logiciel et Systèmes Intelligents"
+      ],
+      "rank": 1,
+      "context_precision": 0.5,
+      "context_recall": 1.0,
+      "answer_relevancy": null,
+      "faithfulness": null,
+      "answer": null,
+      "error": null
+    },
+    {
+      "id": "FR-PAIEMENT-01",
+      "language": "fr",
+      "difficulty": "moyen",
+      "answerable": true,
+      "retrieved_titles": [
+        "Frais de scolarité et modalités de paiement 2026-2027 - IIT",
+        "FAQ des candidats - IIT",
+        "Frais de scolarité et modalités de paiement 2026-2027 - ISB"
+      ],
+      "rank": 1,
+      "context_precision": 0.6666666666666666,
+      "context_recall": 1.0,
+      "answer_relevancy": null,
+      "faithfulness": null,
+      "answer": null,
+      "error": null
+    },
+    {
+      "id": "FR-MBA-01",
+      "language": "fr",
+      "difficulty": "facile",
+      "answerable": true,
+      "retrieved_titles": [
+        "Brochure des formations 2026-2027 - ISB",
+        "Fiche formation - MBA",
+        "Conditions d'admission 2026-2027 - ISB"
+      ],
+      "rank": 2,
+      "context_precision": 0.3333333333333333,
+      "context_recall": 1.0,
+      "answer_relevancy": null,
+      "faithfulness": null,
+      "answer": null,
+      "error": null
+    },
+    {
+      "id": "FR-LOGICIEL-01",
+      "language": "fr",
+      "difficulty": "moyen",
+      "answerable": true,
+      "retrieved_titles": [
+        "Brochure des formations 2026-2027 - IIT",
+        "Fiche formation - Génie Logiciel et Systèmes Intelligents",
+        "Conditions d'admission 2026-2027 - IIT"
+      ],
+      "rank": 2,
+      "context_precision": 0.3333333333333333,
+      "context_recall": 1.0,
+      "answer_relevancy": null,
+      "faithfulness": null,
+      "answer": null,
+      "error": null
+    },
+    {
+      "id": "FR-ADMISSION-01",
+      "language": "fr",
+      "difficulty": "facile",
+      "answerable": true,
+      "retrieved_titles": [
+        "Conditions d'admission 2026-2027 - ISB",
+        "Fiche formation - MBA",
+        "Brochure des formations 2026-2027 - ISB"
+      ],
+      "rank": 1,
+      "context_precision": 0.6666666666666666,
+      "context_recall": 1.0,
+      "answer_relevancy": null,
+      "faithfulness": null,
+      "answer": null,
+      "error": null
+    },
+    {
+      "id": "FR-PREINSCRIPTION-01",
+      "language": "fr",
+      "difficulty": "difficile",
+      "answerable": true,
+      "retrieved_titles": [
+        "Procédure de préinscription - IIT",
+        "Procédure de préinscription - ISB",
+        "Conditions d'admission 2026-2027 - IIT"
+      ],
+      "rank": 1,
+      "context_precision": 0.3333333333333333,
+      "context_recall": 1.0,
+      "answer_relevancy": null,
+      "faithfulness": null,
+      "answer": null,
+      "error": null
+    },
+    {
+      "id": "FR-VIE-ETUDIANTE-01",
+      "language": "fr",
+      "difficulty": "facile",
+      "answerable": true,
+      "retrieved_titles": [
+        "Guide de la vie étudiante - IIT"
+      ],
+      "rank": 1,
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "answer_relevancy": null,
+      "faithfulness": null,
+      "answer": null,
+      "error": null
+    },
+    {
+      "id": "FR-GENIECIVIL-01",
+      "language": "fr",
+      "difficulty": "facile",
+      "answerable": true,
+      "retrieved_titles": [
+        "Brochure des formations 2026-2027 - IIT",
+        "Conditions d'admission 2026-2027 - IIT",
+        "Fiche formation - Génie Logiciel et Systèmes Intelligents"
+      ],
+      "rank": 1,
+      "context_precision": 0.3333333333333333,
+      "context_recall": 1.0,
+      "answer_relevancy": null,
+      "faithfulness": null,
+      "answer": null,
+      "error": null
+    },
+    {
+      "id": "FR-MECANIQUE-01",
+      "language": "fr",
+      "difficulty": "moyen",
+      "answerable": true,
+      "retrieved_titles": [
+        "Brochure des formations 2026-2027 - IIT",
+        "Frais de scolarité et modalités de paiement 2026-2027 - IIT",
+        "Fiche formation - Génie Logiciel et Systèmes Intelligents"
+      ],
+      "rank": 1,
+      "context_precision": 0.6666666666666666,
+      "context_recall": 1.0,
+      "answer_relevancy": null,
+      "faithfulness": null,
+      "answer": null,
+      "error": null
+    },
+    {
+      "id": "FR-COMPTA-01",
+      "language": "fr",
+      "difficulty": "moyen",
+      "answerable": true,
+      "retrieved_titles": [
+        "Brochure des formations 2026-2027 - ISB",
+        "Conditions d'admission 2026-2027 - ISB",
+        "Fiche formation - MBA"
+      ],
+      "rank": 1,
+      "context_precision": 0.3333333333333333,
+      "context_recall": 1.0,
+      "answer_relevancy": null,
+      "faithfulness": null,
+      "answer": null,
+      "error": null
+    },
+    {
+      "id": "FR-DROIT-01",
+      "language": "fr",
+      "difficulty": "moyen",
+      "answerable": true,
+      "retrieved_titles": [
+        "Brochure des formations 2026-2027 - ISB",
+        "Brochure des formations 2026-2027 - IIT"
+      ],
+      "rank": 1,
+      "context_precision": 0.5,
+      "context_recall": 1.0,
+      "answer_relevancy": null,
+      "faithfulness": null,
+      "answer": null,
+      "error": null
+    },
+    {
+      "id": "FR-MARKETING-01",
+      "language": "fr",
+      "difficulty": "facile",
+      "answerable": true,
+      "retrieved_titles": [
+        "Brochure des formations 2026-2027 - ISB",
+        "Fiche formation - MBA",
+        "Conditions d'admission 2026-2027 - ISB"
+      ],
+      "rank": 1,
+      "context_precision": 0.3333333333333333,
+      "context_recall": 1.0,
+      "answer_relevancy": null,
+      "faithfulness": null,
+      "answer": null,
+      "error": null
+    },
+    {
+      "id": "FR-PREPA-01",
+      "language": "fr",
+      "difficulty": "moyen",
+      "answerable": true,
+      "retrieved_titles": [
+        "Conditions d'admission 2026-2027 - IIT",
+        "Brochure des formations 2026-2027 - IIT",
+        "FAQ des candidats - IIT"
+      ],
+      "rank": 1,
+      "context_precision": 0.6666666666666666,
+      "context_recall": 1.0,
+      "answer_relevancy": null,
+      "faithfulness": null,
+      "answer": null,
+      "error": null
+    },
+    {
+      "id": "FR-BIGDATA-01",
+      "language": "fr",
+      "difficulty": "moyen",
+      "answerable": true,
+      "retrieved_titles": [
+        "Brochure des formations 2026-2027 - IIT",
+        "Conditions d'admission 2026-2027 - IIT",
+        "Fiche formation - Génie Logiciel et Systèmes Intelligents"
+      ],
+      "rank": 1,
+      "context_precision": 0.3333333333333333,
+      "context_recall": 1.0,
+      "answer_relevancy": null,
+      "faithfulness": null,
+      "answer": null,
+      "error": null
+    },
+    {
+      "id": "FR-FRAIS-GL-01",
+      "language": "fr",
+      "difficulty": "facile",
+      "answerable": true,
+      "retrieved_titles": [
+        "Fiche formation - Génie Logiciel et Systèmes Intelligents",
+        "Frais de scolarité et modalités de paiement 2026-2027 - IIT",
+        "Brochure des formations 2026-2027 - IIT"
+      ],
+      "rank": 1,
+      "context_precision": 0.6666666666666666,
+      "context_recall": 1.0,
+      "answer_relevancy": null,
+      "faithfulness": null,
+      "answer": null,
+      "error": null
+    },
+    {
+      "id": "FR-RECLAMATION-01",
+      "language": "fr",
+      "difficulty": "moyen",
+      "answerable": true,
+      "retrieved_titles": [
+        "Règlement des études - ISB",
+        "Conditions d'admission 2026-2027 - ISB",
+        "Procédure de préinscription - ISB"
+      ],
+      "rank": 1,
+      "context_precision": 0.3333333333333333,
+      "context_recall": 1.0,
+      "answer_relevancy": null,
+      "faithfulness": null,
+      "answer": null,
+      "error": null
+    },
+    {
+      "id": "FR-STAGE-ETAPES-01",
+      "language": "fr",
+      "difficulty": "moyen",
+      "answerable": true,
+      "retrieved_titles": [
+        "Procédure de stage - IIT",
+        "Procédure de préinscription - IIT",
+        "Conditions d'admission 2026-2027 - IIT"
+      ],
+      "rank": 1,
+      "context_precision": 0.3333333333333333,
+      "context_recall": 1.0,
+      "answer_relevancy": null,
+      "faithfulness": null,
+      "answer": null,
+      "error": null
+    },
+    {
+      "id": "AZ-FRAIS-01",
+      "language": "arabizi",
+      "difficulty": "moyen",
+      "answerable": true,
+      "retrieved_titles": [
+        "Fiche formation - MBA",
+        "Frais de scolarité et modalités de paiement 2026-2027 - ISB",
+        "FAQ des candidats - ISB"
+      ],
+      "rank": 1,
+      "context_precision": 0.6666666666666666,
+      "context_recall": 1.0,
+      "answer_relevancy": null,
+      "faithfulness": null,
+      "answer": null,
+      "error": null
+    },
+    {
+      "id": "MX-ADMISSION-01",
+      "language": "mixte",
+      "difficulty": "moyen",
+      "answerable": true,
+      "retrieved_titles": [
+        "Conditions d'admission 2026-2027 - ISB",
+        "Fiche formation - MBA",
+        "Brochure des formations 2026-2027 - ISB"
+      ],
+      "rank": 1,
+      "context_precision": 0.6666666666666666,
+      "context_recall": 1.0,
+      "answer_relevancy": null,
+      "faithfulness": null,
+      "answer": null,
+      "error": null
+    },
+    {
+      "id": "MX-PREINSCRIPTION-01",
+      "language": "mixte",
+      "difficulty": "difficile",
+      "answerable": true,
+      "retrieved_titles": [
+        "Procédure de préinscription - IIT",
+        "Procédure de préinscription - ISB",
+        "FAQ des candidats - IIT"
+      ],
+      "rank": 1,
+      "context_precision": 0.3333333333333333,
+      "context_recall": 1.0,
+      "answer_relevancy": null,
+      "faithfulness": null,
+      "answer": null,
+      "error": null
+    },
+    {
+      "id": "TN-ADMISSION-01",
+      "language": "tn_ar",
+      "difficulty": "moyen",
+      "answerable": true,
+      "retrieved_titles": [
+        "Conditions d'admission 2026-2027 - ISB",
+        "Brochure des formations 2026-2027 - ISB",
+        "Fiche formation - MBA"
+      ],
+      "rank": 1,
+      "context_precision": 0.6666666666666666,
+      "context_recall": 1.0,
+      "answer_relevancy": null,
+      "faithfulness": null,
+      "answer": null,
+      "error": null
+    },
+    {
+      "id": "TN-FRAIS-01",
+      "language": "tn_ar",
+      "difficulty": "moyen",
+      "answerable": true,
+      "retrieved_titles": [
+        "Fiche formation - MBA",
+        "Frais de scolarité et modalités de paiement 2026-2027 - ISB",
+        "Brochure des formations 2026-2027 - ISB"
+      ],
+      "rank": 1,
+      "context_precision": 0.6666666666666666,
+      "context_recall": 1.0,
+      "answer_relevancy": null,
+      "faithfulness": null,
+      "answer": null,
+      "error": null
+    },
+    {
+      "id": "NO-ANSWER-01",
+      "language": "fr",
+      "difficulty": "facile",
+      "answerable": false,
+      "retrieved_titles": [],
+      "rank": null,
+      "context_precision": 0.0,
+      "context_recall": 1.0,
+      "answer_relevancy": null,
+      "faithfulness": null,
+      "answer": null,
+      "error": null
+    },
+    {
+      "id": "NO-ANSWER-02",
+      "language": "fr",
+      "difficulty": "facile",
+      "answerable": false,
+      "retrieved_titles": [],
+      "rank": null,
+      "context_precision": 0.0,
+      "context_recall": 1.0,
+      "answer_relevancy": null,
+      "faithfulness": null,
+      "answer": null,
+      "error": null
+    },
+    {
+      "id": "NO-ANSWER-03",
+      "language": "fr",
+      "difficulty": "facile",
+      "answerable": false,
+      "retrieved_titles": [],
+      "rank": null,
+      "context_precision": 0.0,
+      "context_recall": 1.0,
+      "answer_relevancy": null,
+      "faithfulness": null,
+      "answer": null,
+      "error": null
+    },
+    {
+      "id": "NO-ANSWER-04",
+      "language": "fr",
+      "difficulty": "moyen",
+      "answerable": false,
+      "retrieved_titles": [
+        "Guide de la vie étudiante - IIT",
+        "Brochure des formations 2026-2027 - IIT"
+      ],
+      "rank": null,
+      "context_precision": 0.0,
+      "context_recall": 1.0,
+      "answer_relevancy": null,
+      "faithfulness": null,
+      "answer": null,
+      "error": null
+    },
+    {
+      "id": "NO-ANSWER-05",
+      "language": "fr",
+      "difficulty": "moyen",
+      "answerable": false,
+      "retrieved_titles": [
+        "Conditions d'admission 2026-2027 - IIT"
+      ],
+      "rank": null,
+      "context_precision": 0.0,
+      "context_recall": 1.0,
+      "answer_relevancy": null,
+      "faithfulness": null,
+      "answer": null,
+      "error": null
+    }
+  ]
+}
