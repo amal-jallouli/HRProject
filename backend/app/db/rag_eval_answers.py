@@ -177,9 +177,7 @@ def main() -> None:
             "questions": [vars(score) for score in scores],
         }
         args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(
-            json.dumps(rapport, ensure_ascii=False, indent=2), encoding="utf-8"
-        )
+        args.output.write_text(json.dumps(rapport, ensure_ascii=False, indent=2), encoding="utf-8")
         print(f"Rapport écrit dans {args.output}")
 
 

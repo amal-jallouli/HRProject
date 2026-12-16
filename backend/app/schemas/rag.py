@@ -18,6 +18,7 @@ class SearchIn(BaseModel):
     min_score: float | None = Field(default=None, ge=0.0, le=1.0)
     include_general: bool = True
 
+
 class SearchChunkOut(BaseModel):
     chunk_id: uuid.UUID
     document_id: uuid.UUID

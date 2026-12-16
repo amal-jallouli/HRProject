@@ -123,7 +123,7 @@ def tools_block(tools: list[dict[str, Any]]) -> str:
         "Outils disponibles (JSON) :\n"
         + json.dumps(tools, ensure_ascii=False)
         + f'\nPour utiliser un outil, renseigne "action". Sinon, mets "action": {{"tool": "'
-        f'{TOOL_AUCUN}"}}. Un outil absent de cette liste est désactivé, même s\'il est cité plus '
+        f"{TOOL_AUCUN}\"}}. Un outil absent de cette liste est désactivé, même s'il est cité plus "
         "haut : ne l'appelle pas, ne réponds pas à sa place et dis que cette information n'est pas "
         "disponible ici et qu'il faut contacter le service des admissions."
     )

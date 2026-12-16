@@ -124,9 +124,7 @@ def test_run_s_arrete_sur_la_reponse_finale():
 
 
 def test_run_action_puis_reponse_finale():
-    client = FakeLLMClient(
-        [sortie(action={"tool": "echo", "arguments": {}}), sortie("Terminé.")]
-    )
+    client = FakeLLMClient([sortie(action={"tool": "echo", "arguments": {}}), sortie("Terminé.")])
     resultat = orchestrator.run(
         etat(), client=client, registry=registry_echo(), tool_context=contexte()
     )

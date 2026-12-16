@@ -40,4 +40,7 @@ __all__ = [
     "Recommendation",
     "SyncJob",
     "User",
+    "DocumentChange",
+    "DocumentChangeType",
 ]
+from app.models.document_changes import DocumentChange, DocumentChangeType

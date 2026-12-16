@@ -44,9 +44,7 @@ class FakeLLMClient(service.LLMClient):
         self.sorties: list[str | Exception] = []
         self.appels: list[tuple[list[dict[str, str]], dict | None]] = []
 
-    def chat(
-        self, messages: list[dict[str, str]], response_format: dict | None = None
-    ) -> str:
+    def chat(self, messages: list[dict[str, str]], response_format: dict | None = None) -> str:
         self.appels.append((messages, response_format))
         sortie = self.sorties.pop(0)
         if isinstance(sortie, Exception):
