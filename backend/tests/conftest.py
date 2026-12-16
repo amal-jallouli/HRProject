@@ -14,10 +14,17 @@ import pytest
 from app.api.deps import get_current_user_optional, get_db, get_today  # noqa: F401
 from app.db.session import engine
 from app.main import app
-from app.models import Institution, Program, ProgramYear, User
+from app.models import (
+    AgentSourceSetting,
+    AgentToolSetting,
+    Institution,
+    Program,
+    ProgramYear,
+    User,
+)
 from app.models.enums import ProgramLevel, PublicationStatus, UserRole
 from fastapi.testclient import TestClient
-from sqlalchemy import select, text
+from sqlalchemy import delete, select, text
 from sqlalchemy.orm import Session
 
 TODAY = date(2026, 11, 23)
@@ -27,7 +34,7 @@ TODAY = date(2026, 11, 23)
 def db() -> Iterator[Session]:
     try:
         connection = engine.connect()
-        connection.execute(text("SELECT 1 FROM program_years LIMIT 1"))
+        connection.execute(text("SELECT 1 FROM program_years, agent_tool_settings LIMIT 1"))
     except Exception:  # noqa: BLE001
         pytest.skip("PostgreSQL indisponible ou migrations non appliquées (make db-upgrade)")
     connection.rollback()
@@ -35,6 +42,11 @@ def db() -> Iterator[Session]:
     # Chaque commit() libère un SAVEPOINT ; un rollback() (ex. erreur 409) n'annule donc que
     # ce qui a suivi le dernier commit, comme une requête réelle avec sa propre session.
     session = Session(bind=connection, join_transaction_mode="create_savepoint")
+    # SA-67 : les tests partent de la configuration par défaut de l'agent, quels que soient les
+    # réglages faits sur la base de développement (suppression annulée avec la transaction).
+    session.execute(delete(AgentToolSetting))
+    session.execute(delete(AgentSourceSetting))
+    session.commit()
     try:
         yield session
     finally:

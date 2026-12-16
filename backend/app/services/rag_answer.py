@@ -7,7 +7,7 @@ from app.core.config import settings
 from app.models.enums import MessageRole
 from app.schemas.llm import QuestionRAGIn
 from app.schemas.visitor_memory import MemoryMessageIn
-from app.services import llm, visitor_memory
+from app.services import agent_config, llm, visitor_memory
 from app.services.embeddings import EmbeddingProvider
 from app.services.retrieval import RetrievedChunk, search_chunks
 
@@ -45,6 +45,7 @@ def repondre(
         min_score=question.min_score,
         include_general=True,
         include_unpublished=False,
+        excluded_sources=agent_config.sources_exclues(db),  # SA-67
     )
     # SA-54 : le contexte transmis au modèle est borné ; les sources renvoyées sont exactement
     # celles effectivement utilisées, pour que la citation reste cohérente.

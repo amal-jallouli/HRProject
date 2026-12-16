@@ -3,6 +3,7 @@
 Tous les modèles sont importés ici : Alembic doit les connaître pour générer les migrations.
 """
 
+from app.models.agent_config import AgentSourceSetting, AgentToolSetting
 from app.models.candidatures import (
     Appointment,
     Candidate,
@@ -20,6 +21,8 @@ from app.models.documents import AgentRun, Document, DocumentChunk, SyncJob
 
 __all__ = [
     "AgentRun",
+    "AgentSourceSetting",
+    "AgentToolSetting",
     "Appointment",
     "Candidate",
     "Conversation",

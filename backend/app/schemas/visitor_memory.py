@@ -1,5 +1,6 @@
 """Schémas Pydantic de la mémoire temporaire des conversations visiteurs (SA-26)."""
 
+import enum
 from datetime import datetime
 from decimal import Decimal
 from typing import Annotated
@@ -10,6 +11,15 @@ from app.core.config import settings
 from app.models.enums import LanguageCode, MessageRole
 
 ShortText = Annotated[str, Field(min_length=1, max_length=300)]
+
+
+class Diploma(enum.StrEnum):
+    """Dernier diplôme obtenu ou en cours (SA-66)."""
+
+    bac = "bac"
+    prepa = "prepa"
+    licence = "licence"
+    master = "master"  # mastère, MBA ou diplôme d'ingénieur
 
 
 class MemoryMessageIn(BaseModel):
@@ -48,6 +58,7 @@ class VisitorFacts(BaseModel):
 
     model_config = ConfigDict(extra="forbid")  # refuse tout champ non prévu (422)
 
+    diploma: Diploma | None = None
     bac_section: Annotated[str, Field(max_length=60)] | None = None
     average_grade: Annotated[Decimal, Field(ge=0, le=20, decimal_places=2)] | None = None
     preferred_language: LanguageCode | None = None

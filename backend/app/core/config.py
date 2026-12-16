@@ -98,7 +98,7 @@ class Settings(BaseSettings):
     LLM_MODEL: str = "gemma4:e2b-it-qat"
     LLM_TEMPERATURE: float = 0.2
     LLM_MAX_TOKENS: int = 400
-    LLM_CONTEXT_SIZE: int = 4096
+    LLM_CONTEXT_SIZE: int = 8192
     LLM_TIMEOUT_SECONDS: float = 120.0
     # Clé d'accès facultative (fournisseur distant). Jamais affichée ni renvoyée par l'API.
     LLM_API_KEY: SecretStr | None = None

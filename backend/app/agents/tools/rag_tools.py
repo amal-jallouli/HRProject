@@ -57,6 +57,7 @@ def search_official_documents(context: ToolContext, arguments: dict[str, Any]) -
         doc_types=params.doc_types,
         include_unpublished=context.include_unpublished,
         include_general=True,
+        excluded_sources=context.sources_exclues,
     )
     passages = llm.limiter_contexte(passages)  # SA-54 : bornage du contexte transmis au LLM
     data = [
@@ -111,6 +112,7 @@ PARAMETERS: dict[str, Any] = {
 
 SPEC = ToolSpec(
     name=NAME,
+    label="Recherche dans les documents officiels",
     description=(
         "Recherche dans les documents officiels PUBLIÉS (brochures, FAQ, conditions, procédures) "
         "de l'IIT et de l'ISB. À utiliser pour toute information administrative ou factuelle "
