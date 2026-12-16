@@ -87,6 +87,18 @@ class JobStatus(enum.StrEnum):
     failed = "failed"
 
 
+class EquivalenceStatus(enum.StrEnum):
+    draft = "draft"  # en préparation par le candidat
+    to_review = "to_review"  # « à examiner » par le responsable
+    approved = "approved"  # « validé »
+    rejected = "rejected"  # « refusé »
+
+
+class EquivalenceFileKind(enum.StrEnum):
+    transcript = "transcript"  # relevé de notes
+    syllabus = "syllabus"  # descriptif des matières (programme étudié)
+
+
 def pg_enum(enum_cls: type[enum.Enum], name: str) -> SAEnum:
     """Type ENUM PostgreSQL nommé, stocké avec les *valeurs* (pas les noms Python)."""
     return SAEnum(

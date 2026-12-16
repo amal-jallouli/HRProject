@@ -8,6 +8,7 @@ from app.api.v1 import (
     auth,
     catalogue,
     documents,
+    equivalences,
     health,
     llm,
     programs,
@@ -26,5 +27,6 @@ api_router.include_router(visitor_sessions.router)
 api_router.include_router(llm.router)
 api_router.include_router(agent.router)
 api_router.include_router(agent_config.router)
+api_router.include_router(equivalences.router)
 api_router.include_router(auth.router)
 api_router.include_router(sync.router)

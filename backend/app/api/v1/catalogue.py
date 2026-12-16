@@ -85,8 +85,11 @@ def list_subjects(
     db: DbSession,
     semester: Annotated[int | None, Query(ge=1, le=12)] = None,
     q: Annotated[str | None, Query(max_length=100)] = None,
+    track: Annotated[
+        str | None, Query(max_length=40, description="Spécialité (tronc commun inclus)")
+    ] = None,
 ) -> list[Subject]:
-    return service.list_public_subjects(db, program_id, semester, q)
+    return service.list_public_subjects(db, program_id, semester, q, track)
 
 
 def _to_out(program, offer) -> CatalogueProgramOut:

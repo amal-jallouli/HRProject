@@ -281,9 +281,14 @@ PROGRAM_PARAMETERS: dict[str, Any] = {
 
 
 # --------------------------------------------------------------- matieres_formation
+#: Au-delà, la liste est condensée : un programme complet dépasserait le contexte du LLM.
+_MATIERES_DETAILLEES = 25
+
+
 class _SubjectsIn(_Arguments):
     program_id: uuid.UUID
     semestre: int | None = Field(default=None, ge=1, le=12)
+    specialite: str | None = Field(default=None, max_length=40)
     q: str | None = Field(default=None, max_length=200)
 
 
@@ -294,11 +299,34 @@ def _subject_payload(subject: Subject) -> dict[str, Any]:
     )
 
 
+def _programme_condense(subjects: list[Subject]) -> dict[str, Any]:
+    """Programme long : « matière (crédits) » regroupées par semestre, spécialité et option."""
+    groupes: dict[str, list[str]] = {}
+    for subject in subjects:
+        titre = " - ".join(
+            str(partie)
+            for partie in (f"Semestre {subject.semester}", subject.track, subject.option_name)
+            if partie
+        )
+        credits = f" ({subject.credits} cr.)" if subject.credits is not None else ""
+        groupes.setdefault(titre, []).append(f"{subject.name}{credits}")
+    specialites = sorted({subject.track for subject in subjects if subject.track})
+    data: dict[str, Any] = {"count": len(subjects), "programme": groupes}
+    if len(specialites) > 1:
+        data["avertissements"] = [
+            f"Spécialités au choix : {', '.join(specialites)}. Les semestres sans spécialité sont "
+            "communs."
+        ]
+    return data
+
+
 def matieres_formation(context: ToolContext, arguments: dict[str, Any]) -> ToolResult:
     params = _SubjectsIn.model_validate(arguments)
     subjects = catalogue.list_public_subjects(
-        context.db, params.program_id, params.semestre, params.q
+        context.db, params.program_id, params.semestre, params.q, params.specialite
     )
+    if len(subjects) > _MATIERES_DETAILLEES:
+        return ToolResult(tool=SUBJECTS_NAME, ok=True, data=_programme_condense(subjects))
     data = [_subject_payload(subject) for subject in subjects]
     return ToolResult(tool=SUBJECTS_NAME, ok=True, data={"count": len(data), "results": data})
 
@@ -314,6 +342,7 @@ SUBJECTS_PARAMETERS: dict[str, Any] = {
             ),
         },
         "semestre": {"type": "integer", "minimum": 1, "maximum": 12, "description": "Semestre."},
+        "specialite": {"type": "string", "description": "Spécialité, ex. « GLID » ou « ARSI »."},
         "q": {"type": "string", "description": "Filtrer les matières par nom."},
     },
     "required": ["program_id"],

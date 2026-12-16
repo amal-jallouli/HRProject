@@ -96,8 +96,20 @@ class Subject(Base):
 
     __tablename__ = "subjects"
     __table_args__ = (
-        UniqueConstraint("program_id", "semester", "name"),
+        # Une même matière peut exister dans deux spécialités (SA-70). NULL = tronc commun : deux
+        # lignes du tronc commun portant le même nom restent donc interdites.
+        UniqueConstraint(
+            "program_id",
+            "semester",
+            "track",
+            "option_name",
+            "name",
+            name="uq_subjects_program_semester_track_option_name",
+            postgresql_nulls_not_distinct=True,
+        ),
         CheckConstraint("semester BETWEEN 1 AND 12", name="semester_range"),
+        CheckConstraint("hours IS NULL OR hours > 0", name="hours_positive"),
+        CheckConstraint("option_name IS NULL OR track IS NOT NULL", name="option_has_track"),
         CheckConstraint("credits IS NULL OR credits >= 0", name="credits_non_negative"),
     )
 
@@ -110,4 +122,8 @@ class Subject(Base):
     name: Mapped[str] = mapped_column(String(200))
     semester: Mapped[int] = mapped_column(SmallInteger)
     credits: Mapped[int | None] = mapped_column(SmallInteger)
+    hours: Mapped[int | None] = mapped_column(SmallInteger)  # volume horaire, si publié
+    module: Mapped[str | None] = mapped_column(String(120))
+    track: Mapped[str | None] = mapped_column(String(40))  # spécialité, NULL = tronc commun
+    option_name: Mapped[str | None] = mapped_column(String(60))
     description: Mapped[str | None] = mapped_column(Text)

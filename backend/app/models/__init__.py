@@ -18,6 +18,7 @@ from app.models.candidatures import (
 )
 from app.models.catalogue import Institution, Program, ProgramYear, Subject
 from app.models.documents import AgentRun, Document, DocumentChunk, SyncJob
+from app.models.equivalences import EquivalenceFile, EquivalenceRequest, EquivalenceSubject
 
 __all__ = [
     "AgentRun",
@@ -28,6 +29,9 @@ __all__ = [
     "Conversation",
     "Document",
     "DocumentChunk",
+    "EquivalenceFile",
+    "EquivalenceRequest",
+    "EquivalenceSubject",
     "Institution",
     "InterviewerSlot",
     "Message",
