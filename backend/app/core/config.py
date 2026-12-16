@@ -59,6 +59,12 @@ class Settings(BaseSettings):
     # Budget total du contexte documentaire transmis au LLM, en caractères (SA-54)
     RAG_MAX_CONTEXT_CHARS: int = Field(default=8000, ge=500)
 
+    # --- Automatic documents -> vector DB sync (SA-47) ---
+    SYNC_POLL_SECONDS: float = 5.0
+    SYNC_MAX_ATTEMPTS: int = 3
+    SYNC_RETRY_BACKOFF_SECONDS: int = 30
+    SYNC_STALE_AFTER_SECONDS: int = 600
+
     # --- Réordonnancement de la recherche (SA-58) ---
     # Recherche hybride : mélange de la similarité vectorielle et du recouvrement lexical
     RAG_RERANK_ENABLED: bool = False

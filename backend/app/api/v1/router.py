@@ -12,6 +12,7 @@ from app.api.v1 import (
     llm,
     programs,
     rag,
+    sync,
     visitor_sessions,
 )
 
@@ -26,3 +27,4 @@ api_router.include_router(llm.router)
 api_router.include_router(agent.router)
 api_router.include_router(agent_config.router)
 api_router.include_router(auth.router)
+api_router.include_router(sync.router)

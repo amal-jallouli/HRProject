@@ -23,7 +23,8 @@ endif
         backend-install backend-run backend-test backend-lint backend-format \
         frontend-install frontend-dev frontend-build frontend-lint \
         db-shell redis-cli lint \
-				db-upgrade db-downgrade db-revision db-seed db-seed-docs db-index-docs
+				db-upgrade db-downgrade db-revision db-seed db-seed-docs db-index-docs \
+				worker sync-once
 
 help: ## Affiche cette aide
 	@grep -hE '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) \
@@ -109,6 +110,13 @@ db-seed-docs: ## Insère les documents de démonstration (idempotent)
 
 db-index-docs: ## Indexe les documents de démonstration
 	$(PY) -m app.db.index_documents
+
+
+worker: ## Lance le worker de synchronisation (Ctrl+C pour arrêter)
+	$(PY) -m app.worker
+
+sync-once: ## Traite une fois la file de synchronisation puis s'arrête
+	$(PY) -m app.worker --once --enqueue-missing
 
 ## --- Utilitaires ---------------------------------------------------
 
