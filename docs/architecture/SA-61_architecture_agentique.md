@@ -114,6 +114,7 @@ toute logique reste dans `app/services/`.
 | `details_formation(program_id)` | read | `catalogue.get_catalogue_program` |
 | `matieres_formation(program_id, semestre?, q?)` | read | `catalogue.list_public_subjects` |
 | `frais_formation(program_id, annee?)` | read | `catalogue.get_valid_offer` |
+| `recommander_formations()` | read | `candidate_profile` (informations manquantes) + `orientation` (comparaison aux prérequis) — *ajouté par SA-66* |
 | `request_human_help(motif, nom?, email?)` | write (gardée) | marque `needs_human` ; crée une `Notification` **seulement si un `Candidate` existe** (voir §3.6) — *incrément suivant, hors de cette branche* |
 
 > `search_chunks` **n'est jamais contourné** : l'outil l'appelle avec les filtres du `ToolContext`.
@@ -248,6 +249,9 @@ LLM ↔ outil internes déclenchés par la boucle. Le compteur est incrémenté 
 - **Identité et droits côté serveur** : le LLM ne fournit jamais `viewer`, le rôle, l'identité, ni
   `include_unpublished`. Ceux-ci proviennent exclusivement du `ToolContext` (session/JWT).
 - **Liste blanche stricte** : seul un `name` présent dans le registre est exécutable.
+- **Configuration par les responsables (SA-67)** : `GET/PATCH /api/v1/agent/config` autorise ou
+  désactive chaque outil prédéfini et chaque source (type de document × institution). Un outil
+  désactivé est retiré du registre ; une source désactivée est exclue dans le SQL.
 - **Validation d'arguments** : `parameters` (JSON Schema) puis validation Pydantic.
 - **Outils d'écriture gardés** : `kind="write"` + `requires_consent` (pose la base pour SA-62 v2).
 - **Aucune donnée officielle inventée** : `search_chunks` reste la seule voie d'accès aux documents ;
@@ -283,7 +287,7 @@ LLM ↔ outil internes déclenchés par la boucle. Le compteur est incrémenté 
 - **Hors périmètre (confirmé)** :
   - `preregistration` (préinscription) — aucun outil, pas de `services/preregistration.py` ;
   - `appointment` (rendez-vous d'entretien) — aucun outil, pas de `services/appointments.py` ;
-  - `orientation` (recommandations) — pas de `services/orientation.py` ;
+  - `orientation` (recommandations) — hors périmètre de SA-62, **réalisé par SA-66** (outil en lecture seule, aucune écriture dans `recommendations`) ;
   - multi-agent, LangGraph, tool-calling natif Ollama.
   Le registre est seulement **prêt** à accueillir des outils d'écriture (`kind="write"`,
   `requires_consent`) sans qu'aucun ne soit enregistré.

@@ -3,6 +3,7 @@
 import re
 import unicodedata
 import uuid
+from collections.abc import Collection
 from dataclasses import dataclass
 
 from sqlalchemy import and_, or_, select, text
@@ -70,6 +71,7 @@ def search_chunks(
     include_general: bool = True,
     min_score: float | None = None,
     rerank: bool | None = None,
+    excluded_sources: Collection[tuple[str, DocumentType]] = (),
 ) -> list[RetrievedChunk]:
     normalized_query = unicodedata.normalize("NFC", " ".join(query.split()))
     if not normalized_query:
@@ -111,6 +113,15 @@ def search_chunks(
         )
     if doc_types:
         clauses.append(Document.doc_type.in_(doc_types))
+    if excluded_sources:  # SA-67 : sources désactivées par un responsable
+        clauses.append(
+            and_(
+                *(
+                    or_(Institution.code != code, Document.doc_type != doc_type)
+                    for code, doc_type in sorted(excluded_sources)
+                )
+            )
+        )
     score = 1 - distance
     score_threshold = settings.RAG_MIN_SCORE if min_score is None else min_score
     clauses.append(score >= score_threshold)

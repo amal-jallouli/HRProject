@@ -18,7 +18,9 @@ from typing import Any, Literal
 from sqlalchemy.orm import Session
 
 from app.models import User
+from app.models.enums import DocumentType
 from app.schemas.llm import SourceOut
+from app.schemas.visitor_memory import VisitorFacts
 from app.services.embeddings import EmbeddingProvider
 
 ToolKind = Literal["read", "write"]
@@ -37,6 +39,11 @@ class ToolContext:
     #: Noms d'outils pour lesquels le serveur a recueilli un consentement explicite (SA-63).
     #: Un outil `requires_consent` n'est exécutable que si son nom y figure.
     consent: frozenset[str] = frozenset()
+    #: Fiche du candidat et informations déjà demandées, tenues par le serveur (SA-66).
+    facts: VisitorFacts = field(default_factory=VisitorFacts)
+    champs_demandes: frozenset[str] = frozenset()
+    #: Sources désactivées par un responsable : (code institution, type de document) (SA-67).
+    sources_exclues: frozenset[tuple[str, DocumentType]] = frozenset()
 
 
 @dataclass(frozen=True)
@@ -72,3 +79,4 @@ class ToolSpec:
     handler: ToolHandler
     kind: ToolKind = "read"
     requires_consent: bool = False
+    label: str = ""  # nom affiché aux responsables (SA-67)

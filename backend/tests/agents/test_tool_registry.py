@@ -140,6 +140,7 @@ def test_read_registry_contains_only_read_tools():
         "details_formation",
         "matieres_formation",
         "frais_formation",
+        "recommander_formations",
     }
     assert all(spec.kind == "read" for spec in READ_TOOLS)
 

@@ -46,7 +46,7 @@ class LLMClient:
         self._transport = transport  # remplaçable dans les tests
 
     def _headers(self) -> dict[str, str]:
-        if self.config.LLM_API_KEY is None:
+        if not self.config.LLM_API_KEY:  # absente ou vide (« LLM_API_KEY= » dans .env)
             return {}
         return {"Authorization": f"Bearer {self.config.LLM_API_KEY.get_secret_value()}"}
 

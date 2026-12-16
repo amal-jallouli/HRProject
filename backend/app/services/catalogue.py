@@ -141,6 +141,14 @@ def list_catalogue(
     return [(p, offers.get(p.id)) for p in programs], total
 
 
+def list_bac_sections(db: Session, today: date) -> list[str]:
+    """Sections de bac citées par les offres officielles valides (SA-65)."""
+    sections = select(func.unnest(ProgramYear.bac_sections).label("section")).where(
+        *valid_offer_clauses(today)
+    )
+    return sorted(set(db.scalars(sections)))
+
+
 def get_catalogue_program(
     db: Session, program_id: uuid.UUID, today: date
 ) -> tuple[Program, ProgramYear | None]:

@@ -5,8 +5,9 @@ Stockage dans Redis, rattaché à la session visiteur de SA-25 :
                                              anciens sont supprimés au-delà de la limite
   visitor_memory:<hash du jeton>:facts    -> fiche du visiteur (JSON) : informations utiles
                                              déjà obtenues (bac, moyenne, intérêts...)
+  visitor_memory:<hash du jeton>:asked    -> informations d'orientation déjà demandées (SA-66)
 
-Les deux clés expirent EN MÊME TEMPS que la session : la mémoire ne survit jamais
+Ces clés expirent EN MÊME TEMPS que la session : la mémoire ne survit jamais
 à la session. Rien n'est écrit dans PostgreSQL.
 """
 
@@ -34,6 +35,10 @@ def _messages_key(token: str) -> str:
 
 def _facts_key(token: str) -> str:
     return f"{MEMORY_PREFIX}{session_service.hash_token(token)}:facts"
+
+
+def _asked_key(token: str) -> str:
+    return f"{MEMORY_PREFIX}{session_service.hash_token(token)}:asked"
 
 
 # ------------------------------------------------------------------ messages
@@ -79,6 +84,18 @@ def _read_facts(redis: Redis, token: str) -> VisitorFacts:
     return VisitorFacts.model_validate_json(raw) if raw else VisitorFacts()
 
 
+# ------------------------------------------------------------------ questions posées (SA-66)
+def get_asked_fields(redis: Redis, token: str) -> set[str]:
+    """Informations d'orientation déjà demandées : on ne repose pas deux fois la question."""
+    return set(redis.smembers(_asked_key(token)))
+
+
+def add_asked_fields(redis: Redis, token: str, fields: list[str]) -> None:
+    session = session_service.get_session(redis, token)  # 401 si expirée
+    redis.sadd(_asked_key(token), *fields)
+    redis.expire(_asked_key(token), session.expires_in_seconds)
+
+
 # ------------------------------------------------------------------ lecture
 def get_memory(redis: Redis, token: str) -> VisitorMemoryOut:
     """Retourne la mémoire complète : c'est le contexte que lira l'agent IA."""
@@ -95,4 +112,4 @@ def get_memory(redis: Redis, token: str) -> VisitorMemoryOut:
 # ------------------------------------------------------------------ effacement
 def clear_memory(redis: Redis, token: str) -> None:
     """Efface immédiatement toute la mémoire de la session."""
-    redis.delete(_messages_key(token), _facts_key(token))
+    redis.delete(_messages_key(token), _facts_key(token), _asked_key(token))
