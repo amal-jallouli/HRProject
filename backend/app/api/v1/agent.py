@@ -35,7 +35,9 @@ def answer(
     today: Today,
 ) -> AgentAnswerOut:
     debut = time.perf_counter()
-    state = orchestrator.repondre(redis, db, provider, token, question.message, client, today=today)
+    state = orchestrator.repondre(
+        redis, db, provider, token, question.message, client, today=today
+    )
     return AgentAnswerOut(
         reponse=state.reponse,
         intention=state.intention,

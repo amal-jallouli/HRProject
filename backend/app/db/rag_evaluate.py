@@ -95,7 +95,9 @@ def main() -> None:
     if not 1 <= args.k <= 20:
         parser.error("--k doit être compris entre 1 et 20")
 
-    questions: list[EvaluationQuestion] = json.loads(args.questions.read_text(encoding="utf-8"))
+    questions: list[EvaluationQuestion] = json.loads(
+        args.questions.read_text(encoding="utf-8")
+    )
     if not questions:
         parser.error("Le jeu de questions est vide")
 
@@ -106,11 +108,9 @@ def main() -> None:
         )
 
     print(f"Provider: {provider.model_name}")
-    print(
-        f"rerank={'on' if args.rerank else 'off'}; RAG_MIN_SCORE={settings.RAG_MIN_SCORE}; "
-        f"RAG_RERANK_ALPHA={settings.RAG_RERANK_ALPHA}; "
-        f"RAG_MAX_CHUNKS_PER_FAMILY={settings.RAG_MAX_CHUNKS_PER_FAMILY}"
-    )
+    print(f"rerank={'on' if args.rerank else 'off'}; RAG_MIN_SCORE={settings.RAG_MIN_SCORE}; "
+          f"RAG_RERANK_ALPHA={settings.RAG_RERANK_ALPHA}; "
+          f"RAG_MAX_CHUNKS_PER_FAMILY={settings.RAG_MAX_CHUNKS_PER_FAMILY}")
     print(f"Hit@{args.k}: {hit_rate:.3f}")
     print(f"MRR@{args.k}: {mrr:.3f}")
     print(f"No-answer rejection: {no_answer_rejection:.3f}")

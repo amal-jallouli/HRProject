@@ -168,7 +168,9 @@ def test_une_ecriture_s_execute_avec_consentement_du_serveur():
 
     registry = ToolRegistry()
     registry.register(_write_spec("ecrire", echo))
-    context = ToolContext(db=None, provider=None, today=TODAY, consent=frozenset({"ecrire"}))  # type: ignore[arg-type]
+    context = ToolContext(
+        db=None, provider=None, today=TODAY, consent=frozenset({"ecrire"})
+    )  # type: ignore[arg-type]
     result = registry.execute("ecrire", context, {"a": 1})
     assert result.ok is True and result.data == {"a": 1}
 

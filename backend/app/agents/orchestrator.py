@@ -67,11 +67,8 @@ def construire_messages(state: AgentState, tools: list[dict]) -> list[dict[str, 
     if state.fiche:
         connu = json.dumps(state.fiche, ensure_ascii=False, default=str)
         messages.append(
-            {
-                "role": "system",
-                "content": f"Informations déjà connues sur le candidat (ne pas les "
-                f"redemander) : {connu}",
-            }
+            {"role": "system", "content": f"Informations déjà connues sur le candidat (ne pas les "
+                                          f"redemander) : {connu}"}
         )
     messages += state.historique
     messages.append({"role": "user", "content": state.question})

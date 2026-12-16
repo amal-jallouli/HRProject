@@ -368,7 +368,9 @@ def test_answer_rag_preserves_history_and_applies_institution_and_program_filter
         "Conditions de frais de licence pour le programme génie logiciel.",
         program_id=program.id,
     )
-    general, _ = add_chunk(db, provider, iit, "Frais généraux de licence pour tous les étudiants.")
+    general, _ = add_chunk(
+        db, provider, iit, "Frais généraux de licence pour tous les étudiants."
+    )
     add_chunk(db, provider, isb, "Frais généraux de licence pour tous les étudiants.")
     fake.sorties = [sortie("Selon [1], voir les conditions."), sortie("Selon [1], confirmé.")]
     body = {
@@ -411,13 +413,14 @@ def test_answer_rag_embedding_and_ollama_failures_are_reported(rag_api, db, iit)
             raise EmbeddingError("indisponible")
 
     app.dependency_overrides[embedding_provider] = lambda: BrokenProvider()
-    assert (
-        client.post(RAG_URL, json={"message": "frais de licence"}, headers=headers).status_code
-        == 503
-    )
+    assert client.post(
+        RAG_URL, json={"message": "frais de licence"}, headers=headers
+    ).status_code == 503
 
     app.dependency_overrides[embedding_provider] = lambda: provider
     fake.sorties = [AppError("indisponible", code="llm_unavailable", status_code=503)]
-    response = client.post(RAG_URL, json={"message": "frais de licence"}, headers=headers)
+    response = client.post(
+        RAG_URL, json={"message": "frais de licence"}, headers=headers
+    )
     assert response.status_code == 503
     assert response.json()["error"]["code"] == "llm_unavailable"

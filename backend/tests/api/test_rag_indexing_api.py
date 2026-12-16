@@ -341,7 +341,9 @@ def test_search_passes_general_document_filter(
 ):
     headers = auth_headers(academic_iit)
     program = make_program()
-    specific = upload(client, headers, pdf_bytes(marker), program_id=str(program.id))
+    specific = upload(
+        client, headers, pdf_bytes(marker), program_id=str(program.id)
+    )
     general = upload(client, headers, pdf_bytes(marker))
     for document in (specific, general):
         index(client, headers, document["id"])
