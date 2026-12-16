@@ -24,6 +24,9 @@ dependencies = [
     "httpx>=0.28,<1.0",
     "pymupdf>=1.24,<2.0",
     "python-docx>=1.1,<2.0",
+    # Lecture des relevés scannés (SA-70) : modèles inclus dans le paquet, aucun service externe
+    "rapidocr>=3.10,<4.0",
+    "onnxruntime>=1.20,<2.0",
     "sentence-transformers>=3.0,<4.0",
 ]
 

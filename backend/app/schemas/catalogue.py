@@ -169,11 +169,21 @@ class SubjectBase(BaseModel):
     name: Name
     semester: Annotated[int, Field(ge=1, le=12)]
     credits: Annotated[int, Field(ge=0, le=60)] | None = None
+    hours: Annotated[int, Field(ge=1, le=1000)] | None = None
+    module: Annotated[str, Field(max_length=120)] | None = None
+    track: Annotated[str, Field(min_length=1, max_length=40)] | None = Field(
+        default=None, description="Spécialité ; null : tronc commun"
+    )
+    option_name: Annotated[str, Field(min_length=1, max_length=60)] | None = None
     description: str | None = None
 
 
 class SubjectCreate(SubjectBase):
-    pass
+    @model_validator(mode="after")
+    def _option_has_track(self) -> Self:
+        if self.option_name and not self.track:
+            raise ValueError("une option doit être rattachée à une spécialité (track)")
+        return self
 
 
 class SubjectUpdate(BaseModel):
@@ -182,6 +192,10 @@ class SubjectUpdate(BaseModel):
     name: Name | None = None
     semester: Annotated[int, Field(ge=1, le=12)] | None = None
     credits: Annotated[int, Field(ge=0, le=60)] | None = None
+    hours: Annotated[int, Field(ge=1, le=1000)] | None = None
+    module: Annotated[str, Field(max_length=120)] | None = None
+    track: Annotated[str, Field(min_length=1, max_length=40)] | None = None
+    option_name: Annotated[str, Field(min_length=1, max_length=60)] | None = None
     description: str | None = None
 
     @model_validator(mode="after")

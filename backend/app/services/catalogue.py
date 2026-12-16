@@ -397,22 +397,35 @@ def archive_year(db: Session, user: User, program_id: uuid.UUID, academic_year: 
 
 
 # ======================================================================== matières
-def _subject_query(program_id: uuid.UUID, semester: int | None, q: str | None):
+def _subject_query(
+    program_id: uuid.UUID, semester: int | None, q: str | None, track: str | None = None
+):
     stmt = select(Subject).where(Subject.program_id == program_id)
     if semester is not None:
         stmt = stmt.where(Subject.semester == semester)
     if q:
         stmt = stmt.where(Subject.name.ilike(f"%{_escape_like(q.strip())}%", escape="\\"))
-    return stmt.order_by(Subject.semester, Subject.name)
+    if track is not None:  # le tronc commun fait partie de chaque spécialité
+        stmt = stmt.where(or_(Subject.track.is_(None), func.lower(Subject.track) == track.lower()))
+    return stmt.order_by(
+        Subject.semester,
+        Subject.track.nulls_first(),
+        Subject.option_name.nulls_first(),
+        Subject.name,
+    )
 
 
 def list_public_subjects(
-    db: Session, program_id: uuid.UUID, semester: int | None, q: str | None
+    db: Session,
+    program_id: uuid.UUID,
+    semester: int | None,
+    q: str | None,
+    track: str | None = None,
 ) -> list[Subject]:
     program = db.get(Program, program_id)
     if program is None or not program.is_active:
         raise _error(status.HTTP_404_NOT_FOUND, "Formation introuvable")
-    return list(db.scalars(_subject_query(program_id, semester, q)))
+    return list(db.scalars(_subject_query(program_id, semester, q, track)))
 
 
 def list_subjects(
@@ -452,6 +465,12 @@ def update_subject(
     subject = _get_subject(db, user, program_id, subject_id)
     for field, value in data.model_dump(exclude_unset=True).items():
         setattr(subject, field, value)
+    if subject.option_name and not subject.track:
+        db.rollback()
+        raise _error(
+            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            "Une option doit être rattachée à une spécialité",
+        )
     _commit(db, _SUBJECT_CONFLICT)
     db.refresh(subject)
     return subject

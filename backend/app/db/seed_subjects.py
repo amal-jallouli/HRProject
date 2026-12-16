@@ -1,6 +1,8 @@
 """Matières de démonstration par formation (SA-20) : (semestre, matière, crédits).
 
 DONNÉES FICTIVES et INDICATIVES : à remplacer par les programmes pédagogiques officiels.
+Déjà fait pour le Cycle Ingénieur - Génie Informatique (SA-70, `seed_genie_informatique.py`) :
+sa liste ci-dessous ne sert plus qu'à retirer l'ancienne démonstration.
 Chaque formation = un tronc commun de sa famille + ses matières de spécialité.
 """
 

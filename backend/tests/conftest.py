@@ -34,7 +34,7 @@ TODAY = date(2026, 11, 23)
 def db() -> Iterator[Session]:
     try:
         connection = engine.connect()
-        connection.execute(text("SELECT 1 FROM program_years, agent_tool_settings LIMIT 1"))
+        connection.execute(text("SELECT to_verify FROM equivalence_subjects LIMIT 1"))
     except Exception:  # noqa: BLE001
         pytest.skip("PostgreSQL indisponible ou migrations non appliquées (make db-upgrade)")
     connection.rollback()

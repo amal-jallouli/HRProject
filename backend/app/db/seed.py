@@ -16,14 +16,15 @@ ATTENTION - données fictives :
   * Les comptes de démonstration partagent un mot de passe public : ne jamais déployer tel quel.
 """
 
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from datetime import date
 from decimal import Decimal
 
 import bcrypt
-from sqlalchemy import select
+from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
+from app.db.seed_genie_informatique import PROGRAM_NAME, official_subjects
 from app.db.seed_subjects import subjects_for
 from app.db.session import SessionLocal
 from app.models import Institution, Program, ProgramYear, Subject, User
@@ -356,6 +357,25 @@ def _hash_password(password: str) -> str:
     return bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
 
 
+def _remove_demo_subjects(session: Session, program: Program) -> None:
+    """Retire les matières fictives d'une formation dont le programme officiel est connu.
+
+    Seules les lignes identiques à l'ancienne démonstration sont supprimées : une matière
+    ajoutée ou modifiée par un responsable est conservée.
+    """
+    for semester, name, credits in subjects_for(program.name):
+        session.execute(
+            delete(Subject).where(
+                Subject.program_id == program.id,
+                Subject.semester == semester,
+                Subject.name == name,
+                Subject.credits == credits,
+                Subject.module.is_(None),
+                Subject.description.is_(None),
+            )
+        )
+
+
 def seed(session: Session) -> dict[str, int]:
     """Insère les données manquantes ; retourne le nombre de lignes créées par table."""
     created = {"institutions": 0, "programs": 0, "program_years": 0, "subjects": 0, "users": 0}
@@ -416,23 +436,46 @@ def seed(session: Session) -> dict[str, int]:
                 created["program_years"] += 1
 
         # --- Matières (programme pédagogique)
-        for semester, subject_name, credits in subjects_for(spec.name):
-            if (
-                session.scalar(
-                    select(Subject.id).where(
-                        Subject.program_id == program.id,
-                        Subject.semester == semester,
-                        Subject.name == subject_name,
-                    )
+        if spec.name == PROGRAM_NAME:  # SA-70 : le programme officiel remplace la démonstration
+            _remove_demo_subjects(session, program)
+            subjects = [asdict(subject) for subject in official_subjects()]
+        else:
+            subjects = [
+                {"semester": semester, "name": subject_name, "credits": credits}
+                for semester, subject_name, credits in subjects_for(spec.name)
+            ]
+        existing = {
+            tuple(row)
+            for row in session.execute(
+                select(Subject.semester, Subject.track, Subject.option_name, Subject.name).where(
+                    Subject.program_id == program.id
                 )
-                is None
-            ):
-                session.add(
-                    Subject(
-                        program_id=program.id, name=subject_name, semester=semester, credits=credits
-                    )
-                )
+            )
+        }
+        for subject in subjects:
+            key = (
+                subject["semester"],
+                subject.get("track"),
+                subject.get("option_name"),
+                subject["name"],
+            )
+            if key not in existing:
+                session.add(Subject(program_id=program.id, **subject))
                 created["subjects"] += 1
+        if spec.name == PROGRAM_NAME:
+            # Après un retour en arrière de la migration 0009, seul le module est perdu
+            for official in official_subjects():
+                session.execute(
+                    update(Subject)
+                    .where(
+                        Subject.program_id == program.id,
+                        Subject.semester == official.semester,
+                        Subject.name == official.name,
+                        Subject.track.is_not_distinct_from(official.track),
+                        Subject.module.is_(None),
+                    )
+                    .values(module=official.module)
+                )
 
     # --- Comptes responsables (mot de passe haché avec bcrypt)
     for email, full_name, role, inst_code in DEMO_USERS:

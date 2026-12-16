@@ -5,7 +5,7 @@ import logging
 import re
 import uuid
 import zipfile
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from io import BytesIO
@@ -81,8 +81,17 @@ class StoredUpload:
 
 
 async def store_pdf_upload(
-    upload: UploadFile, storage: FileStorage, family_id: uuid.UUID, version: int
+    upload: UploadFile,
+    storage: FileStorage,
+    family_id: uuid.UUID,
+    version: int,
+    build_key: Callable[[str], str] | None = None,
+    images: bool = False,
 ) -> StoredUpload:
+    """Vérifie et enregistre un PDF ou DOCX.
+
+    `build_key(extension)` change l'emplacement ; `images` accepte aussi les photos JPG et PNG.
+    """
     maximum = settings.DOCUMENT_MAX_SIZE_MB * 1024 * 1024
     chunks: list[bytes] = []
     digest = hashlib.sha256()
@@ -113,9 +122,14 @@ async def store_pdf_upload(
             raise _error(415, "Le fichier doit être un PDF ou DOCX valide") from None
         content_type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
         extension = ".docx"
+    elif images and content.startswith(b"\xff\xd8\xff"):
+        content_type, extension = "image/jpeg", ".jpg"
+    elif images and content.startswith(b"\x89PNG\r\n\x1a\n"):
+        content_type, extension = "image/png", ".png"
     else:
-        raise _error(415, "Le fichier doit être un PDF ou DOCX valide")
-    key = build_document_key(family_id, version, extension)
+        formats = "PDF, DOCX, JPG ou PNG" if images else "PDF ou DOCX"
+        raise _error(415, f"Le fichier doit être un {formats} valide")
+    key = build_key(extension) if build_key else build_document_key(family_id, version, extension)
     storage.save(key, chunks)
     filename = (
         _CONTROL_CHARS.sub("", Path(upload.filename or "document.pdf").name)
